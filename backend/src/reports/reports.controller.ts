@@ -6,6 +6,7 @@ import {
   updateReport,
   deleteReport,
   rejectReport,
+  getVisibleReports,
   type UpdateReportInput,
 } from "./reports.service";
 
@@ -270,6 +271,20 @@ export async function rejectReportController(req: Request, res: Response): Promi
 
     res.status(500).json({
       message: "Failed to reject report.",
+    });
+  }
+}
+
+export async function getVisibleReportsController(_req: Request, res: Response): Promise<void> {
+  try {
+    const reports = await getVisibleReports();
+
+    res.status(200).json(reports);
+  } catch (error) {
+    console.error("Failed to fetch visible reports:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch visible reports.",
     });
   }
 }

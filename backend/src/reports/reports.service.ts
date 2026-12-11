@@ -131,3 +131,25 @@ export async function rejectReport(reportId: number) {
     },
   });
 }
+
+export async function getVisibleReports() {
+  return prisma.report.findMany({
+    where: {
+      report_status: {
+        not: "Odbačeno",
+      },
+    },
+    select: {
+      ID_Report: true,
+      GPS_coordinates: true,
+      photos_before: true,
+      category: true,
+      waste_volume: true,
+      report_status: true,
+      Report_date: true,
+    },
+    orderBy: {
+      Report_date: "desc",
+    },
+  });
+}
