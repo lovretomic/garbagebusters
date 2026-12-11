@@ -107,3 +107,49 @@ export async function getMyReportById(userId: number, reportId: number) {
     },
   });
 }
+
+export async function rejectReport(reportId: number) {
+  const result = await prisma.report.updateMany({
+    where: {
+      ID_Report: reportId,
+      report_status: {
+        not: "Odbačeno",
+      },
+    },
+    data: {
+      report_status: "Odbačeno",
+    },
+  });
+
+  if (result.count === 0) {
+    return null;
+  }
+
+  return prisma.report.findUnique({
+    where: {
+      ID_Report: reportId,
+    },
+  });
+}
+
+export async function getVisibleReports() {
+  return prisma.report.findMany({
+    where: {
+      report_status: {
+        not: "Odbačeno",
+      },
+    },
+    select: {
+      ID_Report: true,
+      GPS_coordinates: true,
+      photos_before: true,
+      category: true,
+      waste_volume: true,
+      report_status: true,
+      Report_date: true,
+    },
+    orderBy: {
+      Report_date: "desc",
+    },
+  });
+}

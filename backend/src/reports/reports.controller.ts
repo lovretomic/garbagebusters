@@ -5,6 +5,8 @@ import {
   createReport,
   updateReport,
   deleteReport,
+  rejectReport,
+  getVisibleReports,
   type UpdateReportInput,
 } from "./reports.service";
 
@@ -239,6 +241,50 @@ export async function getMyReportByIdController(req: Request, res: Response): Pr
 
     res.status(500).json({
       message: "Failed to fetch report.",
+    });
+  }
+}
+
+export async function rejectReportController(req: Request, res: Response): Promise<void> {
+  const reportId = Number(req.params.id);
+
+  if (!Number.isSafeInteger(reportId) || reportId <= 0) {
+    res.status(400).json({
+      message: "Invalid report ID.",
+    });
+    return;
+  }
+
+  try {
+    const report = await rejectReport(reportId);
+
+    if (!report) {
+      res.status(404).json({
+        message: "Report not found or already rejected.",
+      });
+      return;
+    }
+
+    res.status(200).json(report);
+  } catch (error) {
+    console.error("Failed to reject report:", error);
+
+    res.status(500).json({
+      message: "Failed to reject report.",
+    });
+  }
+}
+
+export async function getVisibleReportsController(_req: Request, res: Response): Promise<void> {
+  try {
+    const reports = await getVisibleReports();
+
+    res.status(200).json(reports);
+  } catch (error) {
+    console.error("Failed to fetch visible reports:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch visible reports.",
     });
   }
 }
