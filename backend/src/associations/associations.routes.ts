@@ -1,5 +1,10 @@
 import { Router } from "express";
 import { requireApprovedAssociation } from "../auth/association.middleware";
+import { requireAdmin } from "../auth/admin.middleware";
+import {
+  getPendingAssociationsController,
+  approveAssociationController,
+} from "./associations.controller";
 
 const router = Router();
 
@@ -9,5 +14,8 @@ router.get("/me", requireApprovedAssociation, (req, res) => {
     userId: req.session.user?.id,
   });
 });
+
+router.get("/pending", requireAdmin, getPendingAssociationsController);
+router.patch("/:id/approve", requireAdmin, approveAssociationController);
 
 export default router;
