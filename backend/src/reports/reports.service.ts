@@ -107,3 +107,27 @@ export async function getMyReportById(userId: number, reportId: number) {
     },
   });
 }
+
+export async function rejectReport(reportId: number) {
+  const result = await prisma.report.updateMany({
+    where: {
+      ID_Report: reportId,
+      report_status: {
+        not: "Odbačeno",
+      },
+    },
+    data: {
+      report_status: "Odbačeno",
+    },
+  });
+
+  if (result.count === 0) {
+    return null;
+  }
+
+  return prisma.report.findUnique({
+    where: {
+      ID_Report: reportId,
+    },
+  });
+}
