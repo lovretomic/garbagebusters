@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { getPendingAssociations, approveAssociation } from "./associations.service";
+import { AppError } from "../error-handling/app.error";
 
 export async function getPendingAssociationsController(
   _req: Request,
@@ -17,6 +18,7 @@ export async function getPendingAssociationsController(
     });
   }
 }
+
 export async function approveAssociationController(req: Request, res: Response): Promise<void> {
   const associationId = Number(req.params.id);
 
@@ -30,15 +32,15 @@ export async function approveAssociationController(req: Request, res: Response):
   try {
     const association = await approveAssociation(associationId);
 
-    if (!association) {
-      res.status(404).json({
-        message: "Association not found or already approved.",
+    res.status(200).json(association);
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        message: error.message,
       });
       return;
     }
 
-    res.status(200).json(association);
-  } catch (error) {
     console.error("Failed to approve association:", error);
 
     res.status(500).json({

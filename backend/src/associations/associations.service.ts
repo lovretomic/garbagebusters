@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { AppError } from "../error-handling/app.error";
 
 export async function getPendingAssociations() {
   return prisma.eco_Association.findMany({
@@ -33,7 +34,7 @@ export async function approveAssociation(associationId: number) {
   });
 
   if (result.count === 0) {
-    return null;
+    throw new AppError("Association not found or already approved.", 404);
   }
 
   return prisma.eco_Association.findUnique({
