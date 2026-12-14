@@ -10,11 +10,12 @@ export async function uploadAfterPhotosController(req: Request, res: Response) {
        throw new AppError("Authentication required.", 401);
     }
    
-    const reportID = Number(req.params.reportID);
+    const reportID = Number(req.params.reportId);
 
     if(!Number.isSafeInteger(reportID)||reportID<=0){
         throw new AppError("Invalid report ID.", 400);
     }
+
 
     const files = req.files as Express.Multer.File[] | undefined;
 
