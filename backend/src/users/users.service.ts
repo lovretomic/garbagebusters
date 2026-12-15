@@ -68,3 +68,23 @@ export async function getUserById(userId: number) {
 
   return user;
 }
+
+export type UpdateUserInput = {
+  name?: string;
+  surname?: string | null;
+};
+
+export async function updateUserById(userId: number, data: UpdateUserInput) {
+  const result = await prisma.app_User.updateMany({
+    where: {
+      ID_User: userId,
+    },
+    data,
+  });
+
+  if (result.count === 0) {
+    throw new AppError("User not found.", 404);
+  }
+
+  return getUserById(userId);
+}

@@ -4,6 +4,8 @@ import {
   getAllUsers as getAllUsersService,
   createAdminUser as createAdminUserService,
   getUserById as getUserByIdService,
+  updateUserById as updateUserByIdService,
+  type UpdateUserInput,
 } from "./users.service";
 
 export async function getAllUsers(req: Request, res: Response) {
@@ -103,6 +105,86 @@ export async function getUserById(req: Request, res: Response) {
 
     return res.status(500).json({
       message: "Failed to fetch user.",
+    });
+  }
+}
+
+export async function updateUserById(req: Request, res: Response) {
+  const userId = Number(req.params.id);
+
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    return res.status(400).json({
+      message: "Invalid user ID.",
+    });
+  }
+
+  const body: unknown = req.body;
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return res.status(400).json({
+      message: "Invalid user data.",
+    });
+  }
+
+  const input = body as Record<string, unknown>;
+  const fields = Object.keys(input);
+
+  const allowedFields = ["name", "surname"];
+
+  if (fields.length === 0 || fields.some((field) => !allowedFields.includes(field))) {
+    return res.status(400).json({
+      message: "Invalid or unsupported fields.",
+    });
+  }
+
+  const data: UpdateUserInput = {};
+
+  if ("name" in input) {
+    if (typeof input.name !== "string" || !input.name.trim() || input.name.trim().length > 100) {
+      return res.status(400).json({
+        message: "Invalid name.",
+      });
+    }
+
+    data.name = input.name.trim();
+  }
+
+  if ("surname" in input) {
+    const surname = input.surname;
+
+    if (surname !== null && typeof surname !== "string") {
+      return res.status(400).json({
+        message: "Invalid surname.",
+      });
+    }
+
+    if (typeof surname === "string" && surname.trim().length > 100) {
+      return res.status(400).json({
+        message: "Invalid surname.",
+      });
+    }
+
+    data.surname = typeof surname === "string" ? surname.trim() || null : null;
+  }
+
+  try {
+    const user = await updateUserByIdService(userId, data);
+
+    return res.status(200).json({
+      ...user,
+      id: user.ID_User,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({
+        message: error.message,
+      });
+    }
+
+    console.error("Failed to update user:", error);
+
+    return res.status(500).json({
+      message: "Failed to update user.",
     });
   }
 }
