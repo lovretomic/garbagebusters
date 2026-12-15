@@ -47,3 +47,24 @@ export async function createAdminUser(data: {
     },
   });
 }
+
+export async function getUserById(userId: number) {
+  const user = await prisma.app_User.findUnique({
+    where: {
+      ID_User: userId,
+    },
+    select: {
+      ID_User: true,
+      name: true,
+      surname: true,
+      username: true,
+      email: true,
+    },
+  });
+
+  if (!user) {
+    throw new AppError("User not found.", 404);
+  }
+
+  return user;
+}
