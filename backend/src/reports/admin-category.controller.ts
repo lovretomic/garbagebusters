@@ -1,10 +1,7 @@
 import { Request, Response } from "express";
 import { changeReportCategory } from "./admin-category.service";
 
-export async function updateReportCategoryController(
-  req: Request,
-  res: Response,
-): Promise<void> {
+export async function updateReportCategoryController(req: Request, res: Response): Promise<void> {
   const reportId = Number(req.params.id);
 
   if (!Number.isSafeInteger(reportId) || reportId <= 0) {
@@ -38,10 +35,7 @@ export async function updateReportCategoryController(
   }
 
   try {
-    const report = await changeReportCategory(
-      reportId,
-      input.category.trim(),
-    );
+    const report = await changeReportCategory(reportId, input.category.trim());
 
     if (!report) {
       res.status(404).json({

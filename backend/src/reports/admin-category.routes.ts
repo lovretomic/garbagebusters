@@ -4,10 +4,6 @@ import { updateReportCategoryController } from "./admin-category.controller";
 
 const router = Router();
 
-router.patch(
-  "/:id/category",
-  requireAdmin,
-  updateReportCategoryController,
-);
+router.patch("/:id/category", requireAdmin, updateReportCategoryController);
 
 export default router;

@@ -1,9 +1,6 @@
 import { prisma } from "../lib/prisma";
 
-export async function changeReportCategory(
-  reportId: number,
-  category: string,
-) {
+export async function changeReportCategory(reportId: number, category: string) {
   const result = await prisma.report.updateMany({
     where: {
       ID_Report: reportId,
