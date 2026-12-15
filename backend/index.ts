@@ -8,6 +8,7 @@ import session from "express-session";
 import reportsRoutes from "./src/reports/reports.routes";
 import associationRoutes from "./src/associations/associations.routes";
 import afterPhotosRoutes from "./src/after-photos/after-photos.routes";
+import closureRequestsRoutes from "./src/closure-requests/closure-requests.routes";
 
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
@@ -64,6 +65,7 @@ app.use("/volunteers", volunteerRoutes);
 app.use("/reports", reportsRoutes);
 app.use("/associations", associationRoutes);
 app.use("/after-photos", afterPhotosRoutes);
+app.use("/closure-requests", closureRequestsRoutes);
 
 const PORT = Number(process.env.PORT || 3001);
 

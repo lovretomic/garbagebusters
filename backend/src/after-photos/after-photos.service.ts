@@ -1,7 +1,5 @@
 import { prisma } from "../lib/prisma";
 import { cloudinary } from "../lib/cloudinary";
-import { resolve } from "node:dns";
-import { rejects } from "node:assert";
 import { AppError } from "../error-handling/app.error";
 
 type UploadedImage = {
@@ -110,6 +108,7 @@ export async function uploadAfterPhotos(reportID: number, userID: number, files:
             select: {
                 ID_Report: true,
                 photos_after: true,
+                report_status: true,
             },
         });
 
