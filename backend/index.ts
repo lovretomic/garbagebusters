@@ -9,6 +9,7 @@ import reportsRoutes from "./src/reports/reports.routes";
 import associationRoutes from "./src/associations/associations.routes";
 import usersRoutes from "./src/users/users.routes";
 import cors from "cors";
+import adminCategoryRoutes from "./src/reports/admin-category.routes";
 
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
@@ -70,6 +71,7 @@ app.use(express.json());
 app.use("/actions", actionsRoutes);
 app.use("/auth", authRoutes);
 app.use("/volunteers", volunteerRoutes);
+app.use("/reports", adminCategoryRoutes);
 app.use("/reports", reportsRoutes);
 app.use("/associations", associationRoutes);
 app.use("/users", usersRoutes);
