@@ -16,7 +16,6 @@ export async function uploadAfterPhotosController(req: Request, res: Response) {
         throw new AppError("Invalid report ID.", 400);
     }
 
-
     const files = req.files as Express.Multer.File[] | undefined;
 
     if(!files || files.length === 0){
@@ -27,7 +26,7 @@ export async function uploadAfterPhotosController(req: Request, res: Response) {
         const report = await uploadAfterPhotosService(reportID, userID, files);
 
         res.status(200).json({
-        message: "Photos uploaded successfully.",
+        message: "Closure request submitted successfully.",
         report,
         });
     } catch(error) {

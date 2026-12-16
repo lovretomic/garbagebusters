@@ -40,8 +40,8 @@ export async function uploadAfterPhotos(reportID: number, userID: number, files:
         },
     })
 
-    if (!association) {
-    throw new AppError("Association not found.", 403);
+    if (!association || !association.is_approved) {
+    throw new AppError("Approved association required.", 403);
     }
 
     const report = await prisma.report.findUnique({
@@ -56,6 +56,10 @@ export async function uploadAfterPhotos(reportID: number, userID: number, files:
             },
         },
     });
+
+    if (report && report.report_status !== "Akcija u tijeku") {
+    throw new AppError("Report is not in progress.", 400);
+    }
     
     if (!report) {
     throw new AppError("Report not found.", 404);

@@ -19,7 +19,7 @@ export async function getClosureRequests(userID:number) {
     return prisma.report.findMany({
         where: {
             ID_Warden: userID,
-            report_status: "Akcija u tijeku.",
+            report_status: "Akcija u tijeku",
             photos_after: {
                 not: "",
             },
@@ -61,6 +61,7 @@ export async function approveClosureRequest(userID: number, reportID: number) {
     const report = await prisma.report.findFirst({
         where:{
             ID_Report: reportID,
+            ID_Warden: userID,
             report_status: "Akcija u tijeku",
             photos_after: {
                 not:"",
