@@ -1,0 +1,74 @@
+@startuml
+title EcoSentry - Prijava i obrada čišćenja zagađene lokacije
+
+actor "Građanin" as Gradanin
+actor "Redar" as Redar
+actor "Eko-udruga" as Udruga
+
+
+participant "Aplikacija" as Aplikacija
+database "Baza podataka" as Baza
+participant "Google Maps" as Mapa
+
+Gradanin -> Aplikacija: Kreira novu prijavu i traži trenutnu lokaciju
+Aplikacija -> Mapa: Dohvaća GPS koordinate
+Mapa --> Aplikacija: Vraća lokaciju
+
+Gradanin -> Aplikacija: Šalje fotografije i kategoriju otpada
+Aplikacija -> Baza: Sprema novu prijavu
+Baza --> Aplikacija: Prijava pohranjena u bazu
+Aplikacija --> Gradanin: Potvrda prijave
+
+Redar -> Aplikacija: Pregledava poslanu prijavu
+Aplikacija -> Baza: Dohvaća podatke prijave
+Baza --> Aplikacija: Vraća podatke
+
+alt Prijava nije valjana
+   Redar -> Aplikacija: Odbacuje prijavu
+   Aplikacija -> Baza: Ažurira status prijave
+   Baza --> Aplikacija: Pohranjeno ažuriranje
+   Aplikacija --> Gradanin: Obavijest da je prijava odbijena
+else Prijava je valjana
+   Redar -> Aplikacija: Potvrđuje prijavu
+   Aplikacija -> Baza: Bilježi provjeru redara (ID_Warden)
+   Baza --> Aplikacija: Pohranjeno ažuriranje
+
+   alt Otpad zahtijeva službenu sanaciju
+    Redar -> Aplikacija: Kreira službeni nalog
+    Aplikacija -> Baza: Sprema službeni nalog
+    Baza --> Aplikacija: Nalog uspješno pohranjen
+    Aplikacija --> Redar: Potvrda uspješno izdanog naloga
+    Redar -> Aplikacija: Učitava fotografiju očišćene lokacije nakon službene sanacije
+   else Pokretanje volonterske akcije za čišćenje otpada
+    Udruga -> Aplikacija: Traži pregled prijave
+    Aplikacija -> Baza: Dohvaća podatke prijave
+    Baza --> Aplikacija: Vraća podatke prijave
+
+    Udruga -> Aplikacija: Kreira akciju čišćenja
+    Aplikacija -> Baza: Sprema novu akciju
+    Baza --> Aplikacija: Potvrda spremanja akcije
+
+    Gradanin -> Aplikacija: Pregledava dostupne volonterske akcije 
+    Aplikacija -> Baza: Dohvaća dostupne akcije
+    Baza --> Aplikacija: Vraća popis dostupnih akcija
+    Aplikacija --> Gradanin: Prikaz dostupnih akcija koje imaju još slobodnih mjesta
+    
+    Gradanin -> Aplikacija: Šalje prijavu na akciju u kojoj želi volontirati
+    Aplikacija -> Baza: Spremanje prijave volontera
+    Baza --> Aplikacija: Građanin dodan u akciju
+    Aplikacija --> Gradanin: Potvrda prijave za volontiranje
+
+    Udruga -> Aplikacija: Nakon uspješne akcije slanje slike očišćene lokacije
+    
+    
+    
+      
+
+   end
+    Aplikacija -> Baza: Ažuriranje fotografije i statusa prijave
+    Baza --> Aplikacija: Potvrda ažuriranja
+    Aplikacija -> Mapa: Ažuriranje boje pribadače
+    Mapa --> Aplikacija: Potvrda ažuriranja pribadače
+    Aplikacija --> Gradanin: Slanje potvrde o uspješnom čišćenju građaninu koji je podnio prijavu
+end
+@enduml

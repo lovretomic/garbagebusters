@@ -55,26 +55,16 @@ U dijagramu ispod su prikazani glavni razredi sustava, njihovi atributi i veze m
 
 ### 4.4.1 Reprezentativni UML sekvencijski dijagram
 
-**Cilj:** Prikazati redoslijed poruka za jedan reprezentativni scenarij i odgovore na važnu alternativu.
+U dijagramu ispod prikazan je život prijave. Sve kreće prijavom lokacije korisnika,a nakon toga redar pregledava prijavu te odlučuje tko će obraditi zadanu prijavu. Građanin se može prijaviti na akcije čišćenja koje nisu popunjene. Nakon što je lokacija očišćena, ažuriraju se fotografije, pribadače i status prijave te građanin koji je prijavio dobiva potvrdu da je lokacija očišćena.
 
-**Scenarij:** [Naziv interakcije; dodajte UC ID ako postoji.]  
-**sekvencijski dijagram:** [Ugradite čitljiv UML sekvencijski dijagram.]  
-**PlantUML izvor:** [Poveznica na odgovarajuću `.puml` datoteku.]
 
-<details>
-<summary><strong>Odabir lokacije, provjera valjanosti i podnošenje prijave</strong></summary>
+![Sekvencijski dijagram podnošenja prijave kriznog događaja](./assets/diagrams/4-4-ecosentry-report-lifecycle-SD.svg)
 
-**Primjer — CrisisMap:** Građanin podnosi prijavu kriznog događaja nakon što ručno odabere lokaciju ili zatraži položaj uređaja. Interakcija prikazuje i što se događa kada je pristup lokaciji odbijen, podaci prijave nisu valjani ili pohrana ne uspije.
+**Slika 4.4. Sekvencijski dijagram prijave i obrade prijave zbrinajvanja okoliša**
 
-![Sekvencijski dijagram podnošenja prijave kriznog događaja](./assets/diagrams/4-4-crisismap-report-submission-SD.svg)
+**PlantUML izvor:** [izvor](./puml/4-4-ecosentry-report-lifecycle-SD.puml)
 
-**Slika 4.4. Sekvencijski dijagram podnošenja prijave kriznog događaja**
 
-**PlantUML izvor:** [izvor](./puml/4-4-crisismap-report-submission-SD.puml)
-
-**Analiza primjera:** Dva načina odabira lokacije te alternative provjere i pohrane imaju različite posljedice za korisnika; usporedite ih s odgovarajućim obrascem uporabe i njegovim alternativnim tijekovima. API preglednika za lokaciju mogućnost je preglednika; web-klijent, API, usluga i pohrana odgovaraju prikazu komponenata. Odaberite grane koje pomažu objasniti scenarij vašeg projekta i završni dijagram uskladite s implementiranom interakcijom.
-
-</details>
 
 ### 4.4.2 Reprezentativni UML dijagram stanja
 
