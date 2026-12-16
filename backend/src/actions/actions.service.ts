@@ -79,37 +79,37 @@ export async function createAction(
   reportId: number,
   organizer: number,
 ) {
-  return prisma.$transaction(async(tx) => {
-  const action = await tx.cleanup_Action.create({
-    data: {
-      name: data.name,
-      description: data.description,
-      max_volunteers: data.max_volunteers,
-      action_date: data.action_date,
-      action_time: data.action_time,
-      action_location: data.action_location,
-      reports: {
-        connect: {
-          ID_Report: reportId,
+  return prisma.$transaction(async (tx) => {
+    const action = await tx.cleanup_Action.create({
+      data: {
+        name: data.name,
+        description: data.description,
+        max_volunteers: data.max_volunteers,
+        action_date: data.action_date,
+        action_time: data.action_time,
+        action_location: data.action_location,
+        reports: {
+          connect: {
+            ID_Report: reportId,
+          },
+        },
+        organizer: {
+          connect: {
+            ID_User: organizer,
+          },
         },
       },
-      organizer: {
-        connect: {
-          ID_User: organizer,
-        },
+    });
+    await tx.report.update({
+      where: {
+        ID_Report: reportId,
       },
-    },
+      data: {
+        report_status: "Akcija u tijeku",
+      },
+    });
+    return action;
   });
-  await tx.report.update({
-    where: {
-      ID_Report: reportId,
-    },
-    data: {
-      report_status: "Akcija u tijeku",
-    }
-  });
-  return action;
-}); 
 }
 
 export async function deleteAction(id: number, organizerId: number) {
