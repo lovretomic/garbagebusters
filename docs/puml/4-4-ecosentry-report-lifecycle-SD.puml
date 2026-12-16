@@ -38,7 +38,7 @@ else Prijava je valjana
     Aplikacija -> Baza: Sprema službeni nalog
     Baza --> Aplikacija: Nalog uspješno pohranjen
     Aplikacija --> Redar: Potvrda uspješno izdanog naloga
-    Redar -> Aplikacija: Učitava fotografiju očišćene lokacije nakon službene sanacije
+    
    else Pokretanje volonterske akcije za čišćenje otpada
     Udruga -> Aplikacija: Traži pregled prijave
     Aplikacija -> Baza: Dohvaća podatke prijave
@@ -58,17 +58,28 @@ else Prijava je valjana
     Baza --> Aplikacija: Građanin dodan u akciju
     Aplikacija --> Gradanin: Potvrda prijave za volontiranje
 
-    Udruga -> Aplikacija: Nakon uspješne akcije slanje slike očišćene lokacije
-    
-    
-    
-      
+    loop dok redar ne potvrdi zahtjev
+      Udruga -> Aplikacija: Nakon odrađene akcije slanje slike očišćene lokacije
+      Aplikacija -> Baza: Pohranjuje fotografiju i zahtjev
+      Baza --> Aplikacija: Potvrda pohrane fotografije
+      Aplikacija --> Redar: Obavijest o novom zahtjevu
+      Redar -> Aplikacija: Pregledava zahtjev i fotografiju
+      Aplikacija -> Baza: Dohvati zahtjev
+      Baza --> Aplikacija: Vrati zahtjev
 
+      opt Redar odbija zahtjev
+        Redar -> Aplikacija: Odbija zahtjev za završetak akcije te traži da se onda nastavi
+        Aplikacija -> Baza: Zadržava status "Akcija u tijeku"
+        Baza --> Aplikacija: Potvrda baze s neizmjenjenim statusom
+        Aplikacija --> Udruga: Obavijest da čišćenje nije gotovo
+       end
+      end
+      Redar -> Aplikacija: Potvrđuje zahtjev za gotovu akciju
    end
-    Aplikacija -> Baza: Ažuriranje fotografije i statusa prijave
-    Baza --> Aplikacija: Potvrda ažuriranja
-    Aplikacija -> Mapa: Ažuriranje boje pribadače
-    Mapa --> Aplikacija: Potvrda ažuriranja pribadače
-    Aplikacija --> Gradanin: Slanje potvrde o uspješnom čišćenju građaninu koji je podnio prijavu
+   Aplikacija -> Baza: Ažuriranje fotografije i statusa "Očišćeno"
+   Baza --> Aplikacija: Potvrda ažuriranja
+   Aplikacija -> Mapa: Ažuriranje boje pribadače
+   Mapa --> Aplikacija: Potvrda ažuriranja pribadače
+   Aplikacija --> Gradanin: Slanje potvrde o uspješnom čišćenju građaninu koji je podnio prijavu
 end
 @enduml
