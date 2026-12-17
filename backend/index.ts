@@ -7,6 +7,7 @@ import authRoutes from "./src/auth/auth.routes";
 import session from "express-session";
 import reportsRoutes from "./src/reports/reports.routes";
 import associationRoutes from "./src/associations/associations.routes";
+import weatherRoutes from "./src/weather/weather.routes";
 
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
@@ -62,6 +63,7 @@ app.use("/auth", authRoutes);
 app.use("/volunteers", volunteerRoutes);
 app.use("/reports", reportsRoutes);
 app.use("/associations", associationRoutes);
+app.use("/weather", weatherRoutes);
 
 const PORT = Number(process.env.PORT || 3001);
 
