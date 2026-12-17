@@ -3,11 +3,19 @@ import { prisma } from "../lib/prisma";
 import { hashPassword } from "../auth/password";
 
 async function main() {
-  const username = process.env.INIT_ADMIN_USERNAME;
-  const email = process.env.INIT_ADMIN_EMAIL;
+  const username = process.env.INIT_ADMIN_USERNAME?.trim();
+  const email = process.env.INIT_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.INIT_ADMIN_PASSWORD;
 
-  if (!username || !email || !password || password.length < 12) {
+  if (
+    !username ||
+    username.length > 100 ||
+    !email ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !password ||
+    password.length < 12 ||
+    password.length > 1024
+  ) {
     throw new Error("Missing or invalid initial admin credentials.");
   }
 

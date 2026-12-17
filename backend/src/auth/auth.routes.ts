@@ -219,7 +219,7 @@ router.post("/admin/login", async (req, res) => {
     typeof password !== "string" ||
     !username.trim() ||
     !password ||
-    username.length > 100 ||
+    username.trim().length > 100 ||
     password.length > 1024
   ) {
     res.status(400).json({

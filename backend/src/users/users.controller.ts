@@ -39,14 +39,17 @@ export async function createAdminUser(req: Request, res: Response) {
     !name.trim() ||
     typeof username !== "string" ||
     !username.trim() ||
+    username.trim().length > 100 ||
     typeof email !== "string" ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
     typeof password !== "string" ||
     password.length < 12 ||
+    password.length > 1024 ||
     (surname != null && typeof surname !== "string")
   ) {
     return res.status(400).json({
-      message: "Invalid user data. Password must have at least 12 characters.",
+      message:
+        "Invalid user data. Username must be max 100 characters and password must have 12 to 1024 characters.",
     });
   }
 
