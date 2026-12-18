@@ -37,6 +37,9 @@ export async function createAdminUser(data: {
       admin: {
         create: {},
       },
+      warden: {
+        create: {},
+      },
     },
     select: {
       ID_User: true,

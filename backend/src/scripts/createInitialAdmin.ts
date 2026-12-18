@@ -35,6 +35,9 @@ async function main() {
       admin: {
         create: {},
       },
+      warden: {
+        create: {},
+      },
     },
   });
 
