@@ -18,7 +18,7 @@ export async function getClosureRequests(userID: number) {
 
   return prisma.report.findMany({
     where: {
-      ID_Warden: userID,
+      OR: [{ ID_Warden: userID }, { ID_Warden: null }],
       report_status: "Akcija u tijeku",
       photos_after: {
         not: "",
@@ -61,7 +61,7 @@ export async function approveClosureRequest(userID: number, reportID: number) {
   const report = await prisma.report.findFirst({
     where: {
       ID_Report: reportID,
-      ID_Warden: userID,
+      OR: [{ ID_Warden: userID }, { ID_Warden: null }],
       report_status: "Akcija u tijeku",
       photos_after: {
         not: "",
@@ -79,6 +79,37 @@ export async function approveClosureRequest(userID: number, reportID: number) {
     },
     data: {
       report_status: "Očišćeno",
+      ID_Warden: userID,
+    },
+  });
+}
+
+export async function rejectClosureRequest(userID: number, reportID: number) {
+  await checkWarden(userID);
+
+  const report = await prisma.report.findFirst({
+    where: {
+      ID_Report: reportID,
+      OR: [{ ID_Warden: userID }, { ID_Warden: null }],
+      report_status: "Akcija u tijeku",
+      photos_after: {
+        not: "",
+      },
+    },
+  });
+
+  if (!report) {
+    throw new AppError("Closure request not found.", 404);
+  }
+
+  return prisma.report.update({
+    where: {
+      ID_Report: reportID,
+    },
+    data: {
+      report_status: "Akcija u tijeku",
+      photos_after: "",
+      ID_Warden: userID,
     },
   });
 }
