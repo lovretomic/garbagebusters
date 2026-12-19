@@ -11,6 +11,8 @@ import usersRoutes from "./src/users/users.routes";
 import cors from "cors";
 import adminCategoryRoutes from "./src/reports/admin-category.routes";
 import statisticsRoutes from "./src/statistics/statistics.routes";
+import afterPhotosRoutes from "./src/after-photos/after-photos.routes";
+import closureRequestsRoutes from "./src/closure-requests/closure-requests.routes";
 
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
@@ -77,6 +79,8 @@ app.use("/reports", reportsRoutes);
 app.use("/associations", associationRoutes);
 app.use("/users", usersRoutes);
 app.use("/statistics", statisticsRoutes);
+app.use("/after-photos", afterPhotosRoutes);
+app.use("/closure-requests", closureRequestsRoutes);
 
 const PORT = Number(process.env.PORT || 3001);
 
@@ -86,7 +90,10 @@ if (process.env.NODE_ENV === "production") {
   app.use(express.static(frontendDir));
 
   app.use((req, res, next) => {
-    const isApiRoute = /^\/(auth|actions|volunteers|reports|associations)(\/|$)/.test(req.path);
+    const isApiRoute =
+      /^\/(auth|actions|volunteers|reports|associations|users|statistics|after-photos|closure-requests)(\/|$)/.test(
+        req.path,
+      );
 
     if (req.method !== "GET" || isApiRoute) {
       return next();
