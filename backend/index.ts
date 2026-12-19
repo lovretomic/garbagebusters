@@ -10,6 +10,7 @@ import associationRoutes from "./src/associations/associations.routes";
 import usersRoutes from "./src/users/users.routes";
 import cors from "cors";
 import adminCategoryRoutes from "./src/reports/admin-category.routes";
+import statisticsRoutes from "./src/statistics/statistics.routes";
 
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
@@ -18,7 +19,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: ["http://localhost:5173", "http://localhost:5174"],
     credentials: true,
   }),
 );
@@ -75,6 +76,7 @@ app.use("/reports", adminCategoryRoutes);
 app.use("/reports", reportsRoutes);
 app.use("/associations", associationRoutes);
 app.use("/users", usersRoutes);
+app.use("/statistics", statisticsRoutes);
 
 const PORT = Number(process.env.PORT || 3001);
 

@@ -12,12 +12,9 @@ export async function getActions() {
     },
   });
 
-  if (actions.length === 0) {
-    throw new AppError("Action not found.", 404);
-  }
-
   return actions.map((action) => ({
     ...action,
+    id: action.ID_Action,
   }));
 }
 
@@ -36,10 +33,6 @@ export async function getActionsByUserId(id: number) {
       },
     },
   });
-
-  if (actions.length === 0) {
-    throw new AppError("Action not found.", 404);
-  }
 
   return actions.map((action) => ({
     ...action,
