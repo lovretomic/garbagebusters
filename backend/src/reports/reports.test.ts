@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { AppError } from "../error-handling/app.error";
 import { requireAuth, requireCitizen } from "../auth/auth.middleware";
 import { requireAdmin } from "../auth/admin.middleware";
 import { rejectReportWithClient, getVisibleReportsWithClient } from "./reports.service";
@@ -51,7 +52,7 @@ test("reject controller validates ID and missing/already rejected reports", asyn
   await rejectReportControllerWithService(
     { params: { id: "abc" } } as unknown as Request,
     invalid as unknown as Response,
-    async () => null,
+    (async () => null) as never,
   );
   assert.equal(invalid.statusCode, 400);
 
@@ -59,9 +60,19 @@ test("reject controller validates ID and missing/already rejected reports", asyn
   await rejectReportControllerWithService(
     { params: { id: "12" } } as unknown as Request,
     missing as unknown as Response,
-    async () => null,
+    (async () => null) as never,
   );
   assert.equal(missing.statusCode, 404);
+
+  const appErrorResponse = responseMock();
+  await rejectReportControllerWithService(
+    { params: { id: "12" } } as unknown as Request,
+    appErrorResponse as unknown as Response,
+    async () => {
+      throw new AppError("Report not found or cannot be rejected.", 404);
+    },
+  );
+  assert.equal(appErrorResponse.statusCode, 404);
 });
 
 test("successful rejection remains stored and returns React Admin id", async () => {
@@ -69,7 +80,7 @@ test("successful rejection remains stored and returns React Admin id", async () 
   const client = {
     report: {
       updateMany: async (args: { where: unknown; data: unknown }) => {
-        assert.deepEqual(args.where, { ID_Report: 12, report_status: { not: "Odbačeno" } });
+        assert.deepEqual(args.where, { ID_Report: 12, report_status: "Prijavljeno" });
         assert.deepEqual(args.data, { report_status: "Odbačeno" });
         if (status === "Odbačeno") return { count: 0 };
         status = "Odbačeno";
@@ -86,7 +97,10 @@ test("successful rejection remains stored and returns React Admin id", async () 
   const stored = await rejectReportWithClient(12, client);
   assert.equal(status, "Odbačeno");
   assert.equal(stored?.report_status, "Odbačeno");
-  assert.equal(await rejectReportWithClient(12, client), null);
+  await assert.rejects(
+    () => rejectReportWithClient(12, client),
+    (error: unknown) => error instanceof AppError && error.statusCode === 404,
+  );
 
   const success = responseMock();
   await rejectReportControllerWithService(

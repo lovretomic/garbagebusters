@@ -9,6 +9,7 @@ import {
   getVisibleReports,
   type UpdateReportInput,
 } from "./reports.service";
+import { AppError } from "../error-handling/app.error";
 
 export async function getMyReportsController(req: Request, res: Response): Promise<void> {
   const userId = req.session.user?.id;
@@ -274,6 +275,13 @@ export async function rejectReportControllerWithService(
       id: report.ID_Report,
     });
   } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        message: error.message,
+      });
+      return;
+    }
+
     console.error("Failed to reject report:", error);
 
     res.status(500).json({

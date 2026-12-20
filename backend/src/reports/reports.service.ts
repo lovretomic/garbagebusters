@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { AppError } from "../error-handling/app.error";
 
 export async function getMyReports(userId: number) {
   return prisma.report.findMany({
@@ -115,9 +116,7 @@ export async function rejectReportWithClient(
   const result = await client.report.updateMany({
     where: {
       ID_Report: reportId,
-      report_status: {
-        not: "Odbačeno",
-      },
+      report_status: "Prijavljeno",
     },
     data: {
       report_status: "Odbačeno",
@@ -125,14 +124,20 @@ export async function rejectReportWithClient(
   });
 
   if (result.count === 0) {
-    return null;
+    throw new AppError("Report not found or cannot be rejected.", 404);
   }
 
-  return client.report.findUnique({
+  const report = await client.report.findUnique({
     where: {
       ID_Report: reportId,
     },
   });
+
+  if (!report) {
+    throw new AppError("Report not found or cannot be rejected.", 404);
+  }
+
+  return report;
 }
 
 export async function rejectReport(reportId: number) {
