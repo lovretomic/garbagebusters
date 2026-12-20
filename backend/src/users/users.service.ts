@@ -37,6 +37,9 @@ export async function createAdminUser(data: {
       admin: {
         create: {},
       },
+      warden: {
+        create: {},
+      },
     },
     select: {
       ID_User: true,
@@ -46,4 +49,45 @@ export async function createAdminUser(data: {
       email: true,
     },
   });
+}
+
+export async function getUserById(userId: number) {
+  const user = await prisma.app_User.findUnique({
+    where: {
+      ID_User: userId,
+    },
+    select: {
+      ID_User: true,
+      name: true,
+      surname: true,
+      username: true,
+      email: true,
+    },
+  });
+
+  if (!user) {
+    throw new AppError("User not found.", 404);
+  }
+
+  return user;
+}
+
+export type UpdateUserInput = {
+  name?: string;
+  surname?: string | null;
+};
+
+export async function updateUserById(userId: number, data: UpdateUserInput) {
+  const result = await prisma.app_User.updateMany({
+    where: {
+      ID_User: userId,
+    },
+    data,
+  });
+
+  if (result.count === 0) {
+    throw new AppError("User not found.", 404);
+  }
+
+  return getUserById(userId);
 }

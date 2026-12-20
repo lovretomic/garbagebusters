@@ -219,7 +219,7 @@ router.post("/admin/login", async (req, res) => {
     typeof password !== "string" ||
     !username.trim() ||
     !password ||
-    username.length > 100 ||
+    username.trim().length > 100 ||
     password.length > 1024
   ) {
     res.status(400).json({
@@ -301,11 +301,11 @@ router.patch("/admin/password", requireAdmin, async (req, res) => {
     !oldPassword ||
     oldPassword.length > 1024 ||
     typeof newPassword !== "string" ||
-    newPassword.length < 12 ||
+    newPassword.length < 8 ||
     newPassword.length > 1024
   ) {
     return res.status(400).json({
-      message: "Invalid password data.",
+      message: "Password must have 8 to 1024 characters.",
     });
   }
 

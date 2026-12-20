@@ -12,12 +12,9 @@ export async function getActions() {
     },
   });
 
-  if (actions.length === 0) {
-    throw new AppError("Action not found.", 404);
-  }
-
   return actions.map((action) => ({
     ...action,
+    id: action.ID_Action,
   }));
 }
 
@@ -36,10 +33,6 @@ export async function getActionsByUserId(id: number) {
       },
     },
   });
-
-  if (actions.length === 0) {
-    throw new AppError("Action not found.", 404);
-  }
 
   return actions.map((action) => ({
     ...action,
@@ -79,25 +72,36 @@ export async function createAction(
   reportId: number,
   organizer: number,
 ) {
-  return await prisma.cleanup_Action.create({
-    data: {
-      name: data.name,
-      description: data.description,
-      max_volunteers: data.max_volunteers,
-      action_date: data.action_date,
-      action_time: data.action_time,
-      action_location: data.action_location,
-      reports: {
-        connect: {
-          ID_Report: reportId,
+  return prisma.$transaction(async (tx) => {
+    const action = await tx.cleanup_Action.create({
+      data: {
+        name: data.name,
+        description: data.description,
+        max_volunteers: data.max_volunteers,
+        action_date: data.action_date,
+        action_time: data.action_time,
+        action_location: data.action_location,
+        reports: {
+          connect: {
+            ID_Report: reportId,
+          },
+        },
+        organizer: {
+          connect: {
+            ID_User: organizer,
+          },
         },
       },
-      organizer: {
-        connect: {
-          ID_User: organizer,
-        },
+    });
+    await tx.report.update({
+      where: {
+        ID_Report: reportId,
       },
-    },
+      data: {
+        report_status: "Akcija u tijeku",
+      },
+    });
+    return action;
   });
 }
 

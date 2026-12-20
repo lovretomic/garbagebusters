@@ -1,4 +1,5 @@
 import { Router } from "express";
+import listAssociationsRoutes from "./list-associations.routes";
 import { requireApprovedAssociation } from "../auth/association.middleware";
 import { requireAdmin } from "../auth/admin.middleware";
 import {
@@ -7,6 +8,8 @@ import {
 } from "./associations.controller";
 
 const router = Router();
+
+router.use(listAssociationsRoutes);
 
 router.get("/me", requireApprovedAssociation, (req, res) => {
   res.status(200).json({
