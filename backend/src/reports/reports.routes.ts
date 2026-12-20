@@ -10,11 +10,12 @@ import {
 } from "./reports.controller";
 import listReportsRoutes from "./list-reports.routes";
 import { requireAdmin } from "../auth/admin.middleware";
+import { requireAuth, requireCitizen } from "../auth/auth.middleware";
 
 const router = express.Router();
 
 router.get("/me", getMyReportsController);
-router.get("/visible", getVisibleReportsController);
+router.get("/visible", requireAuth, requireCitizen, getVisibleReportsController);
 router.get("/:id", getMyReportByIdController);
 router.post("/", createReportController);
 router.patch("/:id", updateReportController);

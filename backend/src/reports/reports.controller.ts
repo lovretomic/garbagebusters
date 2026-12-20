@@ -245,7 +245,11 @@ export async function getMyReportByIdController(req: Request, res: Response): Pr
   }
 }
 
-export async function rejectReportController(req: Request, res: Response): Promise<void> {
+export async function rejectReportControllerWithService(
+  req: Request,
+  res: Response,
+  reject: typeof rejectReport,
+): Promise<void> {
   const reportId = Number(req.params.id);
 
   if (!Number.isSafeInteger(reportId) || reportId <= 0) {
@@ -256,7 +260,7 @@ export async function rejectReportController(req: Request, res: Response): Promi
   }
 
   try {
-    const report = await rejectReport(reportId);
+    const report = await reject(reportId);
 
     if (!report) {
       res.status(404).json({
@@ -265,7 +269,10 @@ export async function rejectReportController(req: Request, res: Response): Promi
       return;
     }
 
-    res.status(200).json(report);
+    res.status(200).json({
+      ...report,
+      id: report.ID_Report,
+    });
   } catch (error) {
     console.error("Failed to reject report:", error);
 
@@ -275,9 +282,17 @@ export async function rejectReportController(req: Request, res: Response): Promi
   }
 }
 
-export async function getVisibleReportsController(_req: Request, res: Response): Promise<void> {
+export async function rejectReportController(req: Request, res: Response): Promise<void> {
+  return rejectReportControllerWithService(req, res, rejectReport);
+}
+
+export async function getVisibleReportsControllerWithService(
+  _req: Request,
+  res: Response,
+  getReports: typeof getVisibleReports,
+): Promise<void> {
   try {
-    const reports = await getVisibleReports();
+    const reports = await getReports();
 
     res.status(200).json(reports);
   } catch (error) {
@@ -287,4 +302,8 @@ export async function getVisibleReportsController(_req: Request, res: Response):
       message: "Failed to fetch visible reports.",
     });
   }
+}
+
+export async function getVisibleReportsController(req: Request, res: Response): Promise<void> {
+  return getVisibleReportsControllerWithService(req, res, getVisibleReports);
 }

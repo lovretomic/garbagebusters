@@ -112,7 +112,15 @@ export async function createAction(req: Request, res: Response) {
 
     const action = await createActionService(data, reportId, organizer);
     res.status(201).json(action);
-  } catch {
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        message: error.message,
+      });
+      return;
+    }
+
+    console.error("Failed to create action:", error);
     res.status(500).json({
       message: "Can't create action.",
     });

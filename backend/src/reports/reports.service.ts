@@ -108,8 +108,11 @@ export async function getMyReportById(userId: number, reportId: number) {
   });
 }
 
-export async function rejectReport(reportId: number) {
-  const result = await prisma.report.updateMany({
+export async function rejectReportWithClient(
+  reportId: number,
+  client: Pick<typeof prisma, "report"> = prisma,
+) {
+  const result = await client.report.updateMany({
     where: {
       ID_Report: reportId,
       report_status: {
@@ -125,15 +128,19 @@ export async function rejectReport(reportId: number) {
     return null;
   }
 
-  return prisma.report.findUnique({
+  return client.report.findUnique({
     where: {
       ID_Report: reportId,
     },
   });
 }
 
-export async function getVisibleReports() {
-  return prisma.report.findMany({
+export async function rejectReport(reportId: number) {
+  return rejectReportWithClient(reportId);
+}
+
+export async function getVisibleReportsWithClient(client: Pick<typeof prisma, "report"> = prisma) {
+  return client.report.findMany({
     where: {
       report_status: {
         not: "Odbačeno",
@@ -142,14 +149,11 @@ export async function getVisibleReports() {
     select: {
       ID_Report: true,
       GPS_coordinates: true,
-      photos_before: true,
-      category: true,
-      waste_volume: true,
       report_status: true,
-      Report_date: true,
-    },
-    orderBy: {
-      Report_date: "desc",
     },
   });
+}
+
+export async function getVisibleReports() {
+  return getVisibleReportsWithClient();
 }
