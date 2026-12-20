@@ -8,25 +8,27 @@ type GeocodingResult = {
   country: string;
 };
 
-type WeatherResponse = {
-  name: string;
-  sys: {
-    country: string;
+type ForecastResponse = {
+  city: {
+    timezone: number;
   };
-  weather: {
-    main: string;
-    desc: string;
-    icon: string;
+  list: {
+    dt: number;
+    weather: {
+      main: string;
+      description: string;
+      icon: string;
+    }[];
+    main: {
+      temp: number;
+      feels_like: number;
+      humidity: number;
+      pressure: number;
+    };
+    wind: {
+      speed: number;
+    };
   }[];
-  main: {
-    temp: number;
-    feels_like: number;
-    humidity: number;
-    pressure: number;
-  };
-  wind: {
-    speed: number;
-  };
 };
 
 export async function getActionWeather(actionId: number) {
@@ -38,6 +40,8 @@ export async function getActionWeather(actionId: number) {
       ID_Action: true,
       name: true,
       action_location: true,
+      action_date: true,
+      action_time: true,
     },
   });
 
@@ -72,7 +76,7 @@ export async function getActionWeather(actionId: number) {
 
     const location = locations[0];
 
-    const weatherUrl = new URL("https://api.openweathermap.org/data/2.5/weather");
+    const weatherUrl = new URL("https://api.openweathermap.org/data/2.5/forecast");
 
     weatherUrl.searchParams.set("lat", String(location.lat));
     weatherUrl.searchParams.set("lon", String(location.lon));
@@ -86,7 +90,34 @@ export async function getActionWeather(actionId: number) {
       throw new AppError("Failed to retrieve weather data.", 502);
     }
 
-    const weather = (await weatherResponse.json()) as WeatherResponse;
+    const weather = (await weatherResponse.json()) as ForecastResponse;
+
+    const date = action.action_date;
+    const time = action.action_time;
+
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    const day = date.getUTCDate();
+
+    const hours = time.getUTCHours();
+    const minutes = time.getUTCMinutes();
+
+    const timezoneOffset = weather.city.timezone;
+
+    const actionTimestamp = Date.UTC(year, month, day, hours, minutes) / 1000 - timezoneOffset;
+
+    const firstForecast = weather.list[0].dt;
+    const lastForecast = weather.list[weather.list.length - 1].dt;
+
+    if (actionTimestamp < firstForecast || actionTimestamp > lastForecast) {
+      throw new AppError("Weather forecast is not available for the action date.", 404);
+    }
+
+    const selectedForecast = weather.list.reduce((closest, current) =>
+      Math.abs(current.dt - actionTimestamp) < Math.abs(closest.dt - actionTimestamp)
+        ? current
+        : closest,
+    );
 
     return {
       action: {
@@ -101,14 +132,14 @@ export async function getActionWeather(actionId: number) {
         longitude: location.lon,
       },
       weather: {
-        description: weather.weather[0]?.desc,
-        condition: weather.weather[0]?.main,
-        icon: weather.weather[0]?.icon,
-        temperature: weather.main.temp,
-        feels_like: weather.main.feels_like,
-        humidity: weather.main.humidity,
-        pressure: weather.main.pressure,
-        wind_speed: weather.wind.speed,
+        description: selectedForecast.weather[0]?.description,
+        condition: selectedForecast.weather[0]?.main,
+        icon: selectedForecast.weather[0]?.icon,
+        temperature: selectedForecast.main.temp,
+        feels_like: selectedForecast.main.feels_like,
+        humidity: selectedForecast.main.humidity,
+        pressure: selectedForecast.main.pressure,
+        wind_speed: selectedForecast.wind.speed,
       },
     };
   } catch (error) {
