@@ -13,7 +13,7 @@ async function main() {
     !email ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     !password ||
-    password.length < 12 ||
+    password.length < 8 ||
     password.length > 1024
   ) {
     throw new Error("Missing or invalid initial admin credentials.");

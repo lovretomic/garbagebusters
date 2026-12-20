@@ -34,22 +34,39 @@ export async function getAllUsers(req: Request, res: Response) {
 export async function createAdminUser(req: Request, res: Response) {
   const { name, surname, username, email, password } = req.body ?? {};
 
-  if (
-    typeof name !== "string" ||
-    !name.trim() ||
-    typeof username !== "string" ||
-    !username.trim() ||
-    username.trim().length > 100 ||
-    typeof email !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-    typeof password !== "string" ||
-    password.length < 12 ||
-    password.length > 1024 ||
-    (surname != null && typeof surname !== "string")
-  ) {
+  if (typeof name !== "string" || !name.trim()) {
     return res.status(400).json({
-      message:
-        "Invalid user data. Username must be max 100 characters and password must have 12 to 1024 characters.",
+      message: "Name is required.",
+    });
+  }
+
+  if (surname != null && typeof surname !== "string") {
+    return res.status(400).json({
+      message: "Surname must be text.",
+    });
+  }
+
+  if (typeof username !== "string" || !username.trim()) {
+    return res.status(400).json({
+      message: "Username is required.",
+    });
+  }
+
+  if (username.trim().length > 100) {
+    return res.status(400).json({
+      message: "Username must be max 100 characters.",
+    });
+  }
+
+  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return res.status(400).json({
+      message: "A valid email is required.",
+    });
+  }
+
+  if (typeof password !== "string" || password.length < 8 || password.length > 1024) {
+    return res.status(400).json({
+      message: "Password must have 8 to 1024 characters.",
     });
   }
 
