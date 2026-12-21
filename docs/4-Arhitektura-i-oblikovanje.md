@@ -158,34 +158,26 @@ Obrasci poput Dependency Injection ili Repository pripadaju ovdje samo kada ih k
 
 ## 4.7 Arhitekturni rizici i tehnički dug
 
-**Cilj:** Navesti stvarne tehničke ili domenske rizike i svjesno prihvaćene kompromise oblikovanja, njihove posljedice i način na koji ih tim obrađuje.
 
-**Tehnički rizici i dug**
 
-| Rizik ili kompromis | Posljedica | Trenutačni pristup |
-| --- | --- | --- |
-|  |  |  |
 
-**Poslovni ili domenski rizici, ako su značajni**
-
-| Rizik | Posljedica | Trenutačni pristup |
-| --- | --- | --- |
-|  |  |  |
-
-<details>
-<summary><strong>Prepoznavanje ograničenja bez izmišljanja produkcijske infrastrukture</strong></summary>
 
 **Primjer — CrisisMap, tehnički rizici:**
 
 | Rizik ili kompromis | Posljedica | Trenutačni pristup |
 | --- | --- | --- |
-| Jedna instanca aplikacije obrađuje podnošenje prijava. | Kvar smještaja aplikacije privremeno onemogućuje nove prijave. | Prihvaćeno u okviru projekta kolegija; tim ne tvrdi da postoji automatsko prebacivanje na pričuvni sustav. |
-| Vanjske kartografske pločice nisu dostupne. | Prikaz karte može prestati raditi iako su pohranjene prijave i dalje dostupne. | Objasnite korisniku vidljivu pogrešku ili alternativu koju implementirana aplikacija stvarno pruža. |
 
-**Primjer — CrisisMap, domenski rizik:** Čitatelji mogu neprovjerenu prijavu građanina zamijeniti za službeno upozorenje. Tim može u sučelju jasno razlikovati status provjere prijave i uputiti korisnike na službene izvore.
 
-**Analiza primjera:** Prvi tehnički rizik prihvaća realistično ograničenje projekta kolegija; domenski se rizik odnosi na način na koji čitatelj tumači prijavu. Zabilježite ograničenje i realan odgovor koji pripadaju vašem projektu. Neostvarena obavezna funkcionalnost nije tehnički dug nego nedovršen opseg.
+**Primjer — EcoSentry, domenski rizik:** 
 
-</details>
+| Rizik ili kompromis | Posljedica | Trenutačni pristup |
+| --- | --- | --- |
+|Nedovoljan odaziv volontera na akcije čišćenja|Akcija čišćenja neće imati dovoljan broj volontera za uspješnu sanaciju odlagališta|Sustav prikazuje broj prijavljenih volontera što omogućuje da se u akciju kreće kada je skupljen dovoljan broj volontera za nju|
+|Nepovoljni vremenski uvjeti tijekom akcije čišćenja|Loši vremenski uvjeti mogu onemogućiti provedbu akcije|Sustav dohvaća vremensku prognozu putem OpenWeatherMap API-ja, što pomaže u biranju datuma akcija čišćenja na dane kada je vrijeme prihvatljivo|
+|Građani mogu slati netočne ili lažne prijave|Neke prijave s krivim ili lažnim podacima mogu rezultirati nepotrebnim angažiranjem komunalnih službi ili volontera na mjestima gdje čišćenje nije potrebno|Svaka prijava prolazi provjeru komunalnog redara, koji može odbaciti prijavu ako određeni sadržaj prijave nije valjan|
+|Lažno predstavljanje eko-udruga|Neovlaštena osoba bi se mogla predstavljati kao organizacija i prikupljati podatke volontera ili se prijavljivati za akcije čišćenja koje neće odraditi|Komunalni redar (admin) ručno provjerava i odobrava profile eko-udruga te nakon što je siguran, daje im pravo pistupa i organiziranja akcija|
 
-**Završna provjera:** Usporedite dijagrame komponenata, podataka, razreda, sekvencijski dijagram i dijagram stanja s implementiranim kodom, ponašanjem aplikacije i stvarnim razmještajem. Ažurirajte zastarjele opise oblikovanja i objasnite svaku važnu razliku koja ostaje; poveznice na odgovarajući kod ili ispitivanja korisne su kada odgovaraju na konkretno pitanje.
+
+
+
+
