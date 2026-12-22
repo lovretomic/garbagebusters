@@ -1,13 +1,6 @@
 import { prisma } from "../lib/prisma";
 import { AppError } from "../error-handling/app.error";
 
-type GeocodingResult = {
-  name: string;
-  lat: number;
-  lon: number;
-  country: string;
-};
-
 type ForecastResponse = {
   city: {
     timezone: number;
@@ -42,6 +35,15 @@ export async function getActionWeather(actionId: number) {
       action_location: true,
       action_date: true,
       action_time: true,
+      reports: {
+        orderBy: {
+          ID_Report: "asc",
+        },
+        take: 1,
+        select: {
+          GPS_coordinates: true,
+        },
+      },
     },
   });
 
@@ -56,30 +58,28 @@ export async function getActionWeather(actionId: number) {
   }
 
   try {
-    const geocodingUrl = new URL("https://api.openweathermap.org/geo/1.0/direct");
+    const coordinates = action.reports[0]?.GPS_coordinates;
 
-    geocodingUrl.searchParams.set("q", action.action_location);
-    geocodingUrl.searchParams.set("limit", "1");
-    geocodingUrl.searchParams.set("appid", apiKey);
-
-    const geocodingResponse = await fetch(geocodingUrl);
-
-    if (!geocodingResponse.ok) {
-      throw new AppError("Failed to retrieve location.", 502);
+    if (!coordinates) {
+      throw new AppError("GPS coordinates not found.", 404);
     }
 
-    const locations = (await geocodingResponse.json()) as GeocodingResult[];
+    const [latitude, longitude] = coordinates.split(",").map(Number);
 
-    if (locations.length === 0) {
-      throw new AppError("Location not found.", 404);
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      throw new AppError("Invalid GPS coordinates.", 400);
     }
-
-    const location = locations[0];
-
     const weatherUrl = new URL("https://api.openweathermap.org/data/2.5/forecast");
 
-    weatherUrl.searchParams.set("lat", String(location.lat));
-    weatherUrl.searchParams.set("lon", String(location.lon));
+    weatherUrl.searchParams.set("lat", String(latitude));
+    weatherUrl.searchParams.set("lon", String(longitude));
     weatherUrl.searchParams.set("units", "metric");
     weatherUrl.searchParams.set("lang", "hr");
     weatherUrl.searchParams.set("appid", apiKey);
@@ -126,10 +126,9 @@ export async function getActionWeather(actionId: number) {
         location: action.action_location,
       },
       location: {
-        name: location.name,
-        country: location.country,
-        latitude: location.lat,
-        longitude: location.lon,
+        name: action.action_location,
+        latitude,
+        longitude,
       },
       weather: {
         description: selectedForecast.weather[0]?.description,

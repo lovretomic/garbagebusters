@@ -11,5 +11,9 @@ export async function getActionWeatherController(req: Request, res: Response) {
 
   const weather = await getActionWeather(actionId);
 
+  if(!weather) {
+    throw new AppError("Weather not available.", 500)
+  }
+
   res.status(200).json(weather);
 }
