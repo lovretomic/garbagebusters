@@ -37,5 +37,11 @@
     border: 1px solid rgba(black, 0.2);
     box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
     outline: none;
+    outline: 0px solid $primary-red;
+    transition: outline 0.1s ease-in-out;
+
+    &:focus {
+      outline: 2px solid $primary-red;
+    }
   }
 }

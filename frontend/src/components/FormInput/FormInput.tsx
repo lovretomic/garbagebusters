@@ -16,6 +16,7 @@ type TextInputProps = BaseFormInputProps & {
 type SelectInputProps = BaseFormInputProps & {
   type: "select";
   options: { label: string; value: string }[]; // or string[]
+  defaultOption?: string;
 };
 
 type FormInputProps = TextInputProps | SelectInputProps;
@@ -55,11 +56,18 @@ const FormTextInput: React.FC<FormInputProps> = ({ label, name, type, placeholde
   );
 };
 
-const FormSelect: React.FC<FormInputProps> = ({ label, name, required, options = [] }) => {
+const FormSelect: React.FC<SelectInputProps> = ({
+  label,
+  name,
+  required,
+  options = [],
+  defaultOption,
+}) => {
   return (
     <div className={c.formInputWrapper}>
       {label && <FormLabel label={label} name={name} required={required} />}
       <select className={c.select} id={name} name={name}>
+        <option>{defaultOption}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
