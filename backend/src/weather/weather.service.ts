@@ -64,7 +64,13 @@ export async function getActionWeather(actionId: number) {
       throw new AppError("GPS coordinates not found.", 404);
     }
 
-    const [latitude, longitude] = coordinates.split(",").map(Number);
+    const parts = coordinates.split(",").map((part) => part.trim());
+
+    if (parts.length !== 2 || parts.some((part) => part === "")) {
+      throw new AppError("Invalid GPS coordinates.", 400);
+    }
+
+    const [latitude, longitude] = parts.map(Number);
 
     if (
       !Number.isFinite(latitude) ||
