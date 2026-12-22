@@ -5,8 +5,11 @@ import {
   createReport,
   updateReport,
   deleteReport,
+  rejectReport,
+  getVisibleReports,
   type UpdateReportInput,
 } from "./reports.service";
+import { AppError } from "../error-handling/app.error";
 
 export async function getMyReportsController(req: Request, res: Response): Promise<void> {
   const userId = req.session.user?.id;
@@ -241,4 +244,74 @@ export async function getMyReportByIdController(req: Request, res: Response): Pr
       message: "Failed to fetch report.",
     });
   }
+}
+
+export async function rejectReportControllerWithService(
+  req: Request,
+  res: Response,
+  reject: typeof rejectReport,
+): Promise<void> {
+  const reportId = Number(req.params.id);
+
+  if (!Number.isSafeInteger(reportId) || reportId <= 0) {
+    res.status(400).json({
+      message: "Invalid report ID.",
+    });
+    return;
+  }
+
+  try {
+    const report = await reject(reportId);
+
+    if (!report) {
+      res.status(404).json({
+        message: "Report not found or already rejected.",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      ...report,
+      id: report.ID_Report,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        message: error.message,
+      });
+      return;
+    }
+
+    console.error("Failed to reject report:", error);
+
+    res.status(500).json({
+      message: "Failed to reject report.",
+    });
+  }
+}
+
+export async function rejectReportController(req: Request, res: Response): Promise<void> {
+  return rejectReportControllerWithService(req, res, rejectReport);
+}
+
+export async function getVisibleReportsControllerWithService(
+  _req: Request,
+  res: Response,
+  getReports: typeof getVisibleReports,
+): Promise<void> {
+  try {
+    const reports = await getReports();
+
+    res.status(200).json(reports);
+  } catch (error) {
+    console.error("Failed to fetch visible reports:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch visible reports.",
+    });
+  }
+}
+
+export async function getVisibleReportsController(req: Request, res: Response): Promise<void> {
+  return getVisibleReportsControllerWithService(req, res, getVisibleReports);
 }

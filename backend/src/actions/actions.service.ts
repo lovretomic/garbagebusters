@@ -60,7 +60,7 @@ export async function getActionById(id: number) {
   return action;
 }
 
-export async function createAction(
+export async function createActionWithClient(
   data: {
     name: string;
     description: string;
@@ -71,8 +71,40 @@ export async function createAction(
   },
   reportId: number,
   organizer: number,
+  client: typeof prisma = prisma,
 ) {
-  return prisma.$transaction(async (tx) => {
+  return client.$transaction(async (tx) => {
+    const report = await tx.report.findUnique({
+      where: {
+        ID_Report: reportId,
+      },
+      select: {
+        report_status: true,
+      },
+    });
+
+    if (!report) {
+      throw new AppError("Report not found.", 404);
+    }
+
+    if (report.report_status !== "Prijavljeno") {
+      throw new AppError("Report is not eligible for action creation.", 409);
+    }
+
+    const updatedReports = await tx.report.updateMany({
+      where: {
+        ID_Report: reportId,
+        report_status: "Prijavljeno",
+      },
+      data: {
+        report_status: "Akcija u tijeku",
+      },
+    });
+
+    if (updatedReports.count !== 1) {
+      throw new AppError("Report is not eligible for action creation.", 409);
+    }
+
     const action = await tx.cleanup_Action.create({
       data: {
         name: data.name,
@@ -93,16 +125,23 @@ export async function createAction(
         },
       },
     });
-    await tx.report.update({
-      where: {
-        ID_Report: reportId,
-      },
-      data: {
-        report_status: "Akcija u tijeku",
-      },
-    });
     return action;
   });
+}
+
+export async function createAction(
+  data: {
+    name: string;
+    description: string;
+    max_volunteers: number;
+    action_date: Date;
+    action_time: string;
+    action_location: string;
+  },
+  reportId: number,
+  organizer: number,
+) {
+  return createActionWithClient(data, reportId, organizer);
 }
 
 export async function deleteAction(id: number, organizerId: number) {

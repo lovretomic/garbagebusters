@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { AppError } from "../error-handling/app.error";
 
 export async function getMyReports(userId: number) {
   return prisma.report.findMany({
@@ -106,4 +107,58 @@ export async function getMyReportById(userId: number, reportId: number) {
       Report_date: true,
     },
   });
+}
+
+export async function rejectReportWithClient(
+  reportId: number,
+  client: Pick<typeof prisma, "report"> = prisma,
+) {
+  const result = await client.report.updateMany({
+    where: {
+      ID_Report: reportId,
+      report_status: "Prijavljeno",
+    },
+    data: {
+      report_status: "Odbačeno",
+    },
+  });
+
+  if (result.count === 0) {
+    throw new AppError("Report not found or cannot be rejected.", 404);
+  }
+
+  const report = await client.report.findUnique({
+    where: {
+      ID_Report: reportId,
+    },
+  });
+
+  if (!report) {
+    throw new AppError("Report not found or cannot be rejected.", 404);
+  }
+
+  return report;
+}
+
+export async function rejectReport(reportId: number) {
+  return rejectReportWithClient(reportId);
+}
+
+export async function getVisibleReportsWithClient(client: Pick<typeof prisma, "report"> = prisma) {
+  return client.report.findMany({
+    where: {
+      report_status: {
+        not: "Odbačeno",
+      },
+    },
+    select: {
+      ID_Report: true,
+      GPS_coordinates: true,
+      report_status: true,
+    },
+  });
+}
+
+export async function getVisibleReports() {
+  return getVisibleReportsWithClient();
 }
