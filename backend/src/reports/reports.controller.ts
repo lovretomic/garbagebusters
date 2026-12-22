@@ -216,31 +216,35 @@ export async function createReportController(req: Request, res: Response): Promi
     return;
   }
 
-  const volumeInput = textField(body, "waste_volume");
+  let wasteVolume: number | null = null;
 
-  if ("error" in volumeInput) {
-    res.status(400).json({ message: volumeInput.error, field: "waste_volume" });
-    return;
-  }
+  if (Object.prototype.hasOwnProperty.call(body, "waste_volume")) {
+    const volumeInput = textField(body, "waste_volume");
 
-  const decimalPattern = /^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+    if ("error" in volumeInput) {
+      res.status(400).json({ message: volumeInput.error, field: "waste_volume" });
+      return;
+    }
 
-  if (!decimalPattern.test(volumeInput.value)) {
-    res.status(400).json({
-      message: "waste_volume must be a finite decimal number greater than 0.",
-      field: "waste_volume",
-    });
-    return;
-  }
+    const decimalPattern = /^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/;
 
-  const wasteVolume = Number(volumeInput.value);
+    if (!decimalPattern.test(volumeInput.value)) {
+      res.status(400).json({
+        message: "waste_volume must be a finite decimal number greater than 0.",
+        field: "waste_volume",
+      });
+      return;
+    }
 
-  if (!Number.isFinite(wasteVolume) || wasteVolume <= 0) {
-    res.status(400).json({
-      message: "waste_volume must be a finite decimal number greater than 0.",
-      field: "waste_volume",
-    });
-    return;
+    wasteVolume = Number(volumeInput.value);
+
+    if (!Number.isFinite(wasteVolume) || wasteVolume <= 0) {
+      res.status(400).json({
+        message: "waste_volume must be a finite decimal number greater than 0.",
+        field: "waste_volume",
+      });
+      return;
+    }
   }
 
   let uploadedPhoto: UploadedPhoto;
