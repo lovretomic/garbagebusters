@@ -1,7 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 import { prisma } from "../lib/prisma";
 
-export async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function requireAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+  client: Pick<typeof prisma, "admin"> = prisma,
+): Promise<void> {
   const userId = req.session.user?.id;
 
   if (!userId) {
@@ -12,7 +17,7 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
   }
 
   try {
-    const admin = await prisma.admin.findUnique({
+    const admin = await client.admin.findUnique({
       where: {
         ID_User: userId,
       },
