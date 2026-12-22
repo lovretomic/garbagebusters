@@ -1,7 +1,11 @@
+import FormInput from "../../components/FormInput";
+
 const NewReportPage = () => {
   return (
     <>
-      <h1>New Report</h1>
+      <h1>Prijava odlagališta</h1>
+      <span>Molimo ispunite potrebne podatke.</span>
+      <FormInput />
     </>
   );
 };
