@@ -5,7 +5,7 @@ const NewReportPage = () => {
     <>
       <h1>Prijava odlagališta</h1>
       <span>Molimo ispunite potrebne podatke.</span>
-      <FormInput label="Ime" name="name" type="text" required />
+      <FormInput label="Ime" name="name" type="text" placeholder="Unesite svoje ime" required />
     </>
   );
 };

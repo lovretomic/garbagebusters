@@ -4,11 +4,12 @@ import c from "./FormInput.module.scss";
 type FormInputProps = {
   name: string;
   type: string;
+  placeholder?: string;
   label?: string;
   required?: boolean;
 };
 
-const FormInput: React.FC<FormInputProps> = ({ label, name, type, required }) => {
+const FormInput: React.FC<FormInputProps> = ({ label, name, type, placeholder, required }) => {
   return (
     <div className={c.formInputWrapper}>
       {label && (
@@ -19,7 +20,7 @@ const FormInput: React.FC<FormInputProps> = ({ label, name, type, required }) =>
           </label>
         </div>
       )}
-      <input id={name} name={name} type={type} />
+      <input className={c.input} id={name} name={name} type={type} placeholder={placeholder} />
     </div>
   );
 };
