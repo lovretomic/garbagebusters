@@ -21,6 +21,7 @@ model App_User {
   email         String  @unique
   password      String
   profile_photo String?
+  is_blocked Boolean @default(false)
 
   citizen Citizen?
   admin Admin?
@@ -44,7 +45,7 @@ model Report {
   photos_before   String
   photos_after    String
   category        String
-  waste_volume    Float
+  waste_volume    Float? 
   report_status   String
   Report_date     DateTime @db.Date
   ID_Action       Int?
@@ -100,8 +101,10 @@ model Warden {
 
 model Eco_Association{
   ID_User Int @id
-  is_approved Boolean
+  is_approved Boolean?
   social_media String
+  OIB String
+  region String
 
   user App_User @relation(fields: [ID_User], references: [ID_User], onDelete: Cascade)
   cleanup_actions Cleanup_Action[]
