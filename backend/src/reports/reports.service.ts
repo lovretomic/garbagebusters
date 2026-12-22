@@ -47,7 +47,9 @@ export async function createReport(userId: number, data: CreateReportInput) {
   });
 }
 
-export type UpdateReportInput = Partial<CreateReportInput>;
+export type UpdateReportInput = Partial<
+  Pick<CreateReportInput, "GPS_coordinates" | "category" | "waste_volume">
+>;
 
 export async function updateReport(userId: number, reportId: number, data: UpdateReportInput) {
   const result = await prisma.report.updateMany({
