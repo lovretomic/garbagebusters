@@ -162,10 +162,12 @@ Obrasci poput Dependency Injection ili Repository pripadaju ovdje samo kada ih k
 
 
 
-**Primjer — CrisisMap, tehnički rizici:**
+**Primjer — EcoSentry, tehnički rizici:**
 
 | Rizik ili kompromis | Posljedica | Trenutačni pristup |
 | --- | --- | --- |
+|Ovisnost o vanjskim servisima(Google Maps API, Google Calendar API i OpenWeatherMap API)|Nedostupnost vanjskih servisa može onemogućiti prikaz karte, sinkronizaciju događaja ili dohvaćanje vremenske prognoze|Korisniku se prikazuje poruka o pogrešci te se sustav pri tome ne reši ako jedan ili više servisa ne rade|
+|Generiranje prisma koda nakon promjena|Ako se nakon promjena ne generira ponovo Prisma Client, dolazi do neusklađenosti typeScript koda i sheme baze|Timski dogovor da se nakon svake izmjene ponovo generira Prisma Client|
 
 
 **Primjer — EcoSentry, domenski rizik:** 
