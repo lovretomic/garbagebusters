@@ -10,16 +10,20 @@ router.get("/", requireAdmin, async (_req, res) => {
       select: {
         ID_User: true,
         is_approved: true,
+        OIB: true,
+        region: true,
         user: { select: { name: true, email: true } },
       },
       orderBy: { ID_User: "asc" },
     });
 
     res.json(
-      associations.map(({ ID_User, is_approved, user }) => ({
+      associations.map(({ ID_User, is_approved, OIB, region, user }) => ({
         id: ID_User,
         name: user.name,
         email: user.email,
+        OIB,
+        region,
         is_approved,
       })),
     );

@@ -5,6 +5,7 @@ import { requireAdmin } from "../auth/admin.middleware";
 import {
   getPendingAssociationsController,
   approveAssociationController,
+  rejectAssociationController,
 } from "./associations.controller";
 
 const router = Router();
@@ -20,5 +21,6 @@ router.get("/me", requireApprovedAssociation, (req, res) => {
 
 router.get("/pending", requireAdmin, getPendingAssociationsController);
 router.patch("/:id/approve", requireAdmin, approveAssociationController);
+router.patch("/:id/reject", requireAdmin, rejectAssociationController);
 
 export default router;
