@@ -7,10 +7,77 @@ import {
   deleteReport,
   rejectReport,
   getVisibleReports,
+  getActiveReportsForAssociation,
+  getActiveReportForAssociation,
   type UpdateReportInput,
 } from "./reports.service";
 import { AppError } from "../error-handling/app.error";
 import { cloudinary } from "../lib/cloudinary";
+
+export async function getActiveReportsController(req: Request, res: Response): Promise<void> {
+  const userId = req.session.user?.id;
+
+  if (!userId) {
+    res.status(401).json({ message: "Authentication required." });
+    return;
+  }
+
+  try {
+    const reports = await getActiveReportsForAssociation(userId);
+
+    if (reports === null) {
+      res.status(403).json({ message: "Approved eco-association required." });
+      return;
+    }
+
+    res.status(200).json(reports);
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ message: error.message });
+      return;
+    }
+
+    console.error("Failed to fetch active reports:", error);
+    res.status(500).json({ message: "Failed to fetch active reports." });
+  }
+}
+
+export async function getActiveReportByIdController(req: Request, res: Response): Promise<void> {
+  const userId = req.session.user?.id;
+
+  if (!userId) {
+    res.status(401).json({ message: "Authentication required." });
+    return;
+  }
+
+  const rawReportId = req.params.id;
+  const reportId =
+    typeof rawReportId === "string" && /^[0-9]+$/.test(rawReportId) ? Number(rawReportId) : NaN;
+
+  if (!Number.isSafeInteger(reportId) || reportId <= 0 || reportId > 2147483647) {
+    res.status(400).json({ message: "Invalid report ID.", field: "id" });
+    return;
+  }
+
+  try {
+    const report = await getActiveReportForAssociation(userId, reportId);
+
+    if (report === null) {
+      res.status(404).json({ message: "Report not found or not accessible." });
+      return;
+    }
+
+    res.status(200).json(report);
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ message: error.message });
+      return;
+    }
+
+    console.error("Failed to fetch active report:", error);
+    res.status(500).json({ message: "Failed to fetch active report." });
+  }
+}
 
 const MAX_TEXT_FIELD_LENGTH = 100;
 

@@ -1,5 +1,124 @@
 import { prisma } from "../lib/prisma";
 import { AppError } from "../error-handling/app.error";
+import { getRegionFromCoordinates, normalizeRegion } from "../lib/geocoding";
+
+async function getAssociationRegion(userId: number) {
+  const association = await prisma.eco_Association.findUnique({
+    where: { ID_User: userId },
+    select: { is_approved: true, region: true },
+  });
+
+  if (!association || association.is_approved !== true) {
+    return null;
+  }
+
+  return association.region;
+}
+
+function normalizeOptionalRegion(region: string | null): string | null {
+  if (!region) {
+    return null;
+  }
+
+  const normalized = normalizeRegion(region);
+  return normalized || null;
+}
+
+async function resolveReportRegion(report: { GPS_coordinates: string }): Promise<string | null> {
+  try {
+    const region = await getRegionFromCoordinates(report.GPS_coordinates);
+    return region ? normalizeRegion(region) : null;
+  } catch (error) {
+    if (error instanceof AppError && error.statusCode === 400) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+async function geocodeInBatches<T>(
+  reports: T[],
+  getCoordinates: (report: T) => string,
+  limit = 4,
+): Promise<Array<string | null>> {
+  const regions: Array<string | null> = [];
+
+  for (let index = 0; index < reports.length; index += limit) {
+    const batch = reports.slice(index, index + limit);
+    const batchRegions = await Promise.all(
+      batch.map((report) => resolveReportRegion({ GPS_coordinates: getCoordinates(report) })),
+    );
+    regions.push(...batchRegions);
+  }
+
+  return regions;
+}
+
+export async function getActiveReportsForAssociation(userId: number) {
+  const associationRegion = normalizeOptionalRegion(await getAssociationRegion(userId));
+
+  if (!associationRegion) {
+    return null;
+  }
+
+  const reports = await prisma.report.findMany({
+    where: { report_status: "Prijavljeno" },
+    select: {
+      ID_Report: true,
+      GPS_coordinates: true,
+      report_status: true,
+      category: true,
+    },
+    orderBy: [{ Report_date: "desc" }, { ID_Report: "desc" }],
+  });
+
+  const regions = await geocodeInBatches(reports, (report) => report.GPS_coordinates);
+
+  return reports.filter((_report, index) => regions[index] === associationRegion);
+}
+
+export async function getActiveReportForAssociation(userId: number, reportId: number) {
+  const associationRegion = normalizeOptionalRegion(await getAssociationRegion(userId));
+
+  if (!associationRegion) {
+    return null;
+  }
+
+  const report = await prisma.report.findUnique({
+    where: { ID_Report: reportId },
+    select: {
+      ID_Report: true,
+      GPS_coordinates: true,
+      photos_before: true,
+      category: true,
+      waste_volume: true,
+      report_status: true,
+      Report_date: true,
+    },
+  });
+
+  if (!report || report.report_status !== "Prijavljeno") {
+    return null;
+  }
+
+  let reportRegion: string | null;
+
+  try {
+    const region = await getRegionFromCoordinates(report.GPS_coordinates);
+    reportRegion = region ? normalizeRegion(region) : null;
+  } catch (error) {
+    if (error instanceof AppError && error.statusCode === 400) {
+      return null;
+    }
+    throw error;
+  }
+
+  if (!reportRegion || reportRegion !== associationRegion) {
+    return null;
+  }
+
+  return report;
+}
 
 export async function getMyReports(userId: number) {
   return prisma.report.findMany({
