@@ -1,0 +1,47 @@
+.formInputWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .labelWrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+
+    .requiredIndicator {
+      height: 8px;
+      width: 8px;
+      border-radius: 50%;
+      background-color: $primary-black;
+      opacity: 0.2;
+
+      &.required {
+        background-color: $primary-red;
+        opacity: 1;
+      }
+    }
+
+    .label {
+      font-size: 16px;
+      font-weight: 600;
+      color: $primary-black;
+    }
+  }
+
+  .input,
+  .select {
+    padding: 18px 24px;
+    font-size: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(black, 0.2);
+    box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+    outline: none;
+    outline: 0px solid $primary-red;
+    transition: outline 0.1s ease-in-out;
+
+    &:focus {
+      outline: 2px solid $primary-red;
+    }
+  }
+}
