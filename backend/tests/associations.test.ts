@@ -2,16 +2,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Request, Response } from "express";
-import { prisma } from "../lib/prisma";
-import { requireApprovedAssociation } from "../auth/association.middleware";
-import { requireAdmin } from "../auth/admin.middleware";
+import { prisma } from "../src/lib/prisma";
+import { requireApprovedAssociation } from "../src/auth/association.middleware";
+import { requireAdmin } from "../src/auth/admin.middleware";
 import {
   approveAssociationWithClient,
   getPendingAssociationsWithClient,
   rejectAssociationWithClient,
-} from "./associations.service";
-import { parseAssociationId } from "./associations.controller";
-import { AppError } from "../error-handling/app.error";
+} from "../src/associations/associations.service";
+import { parseAssociationId } from "../src/associations/associations.controller";
+import { AppError } from "../src/error-handling/app.error";
 
 function responseMock() {
   return {

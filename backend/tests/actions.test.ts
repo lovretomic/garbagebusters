@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prisma } from "../lib/prisma";
-import { AppError } from "../error-handling/app.error";
-import { createActionWithClient } from "./actions.service";
+import { prisma } from "../src/lib/prisma";
+import { AppError } from "../src/error-handling/app.error";
+import { createActionWithClient } from "../src/actions/actions.service";
 
 const data = {
   name: "Cleanup",

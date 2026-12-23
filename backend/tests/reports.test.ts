@@ -2,23 +2,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Request, Response } from "express";
-import { prisma } from "../lib/prisma";
-import { AppError } from "../error-handling/app.error";
-import { requireAuth, requireCitizen } from "../auth/auth.middleware";
-import { requireAdmin } from "../auth/admin.middleware";
+import { prisma } from "../src/lib/prisma";
+import { AppError } from "../src/error-handling/app.error";
+import { requireAuth, requireCitizen } from "../src/auth/auth.middleware";
+import { requireAdmin } from "../src/auth/admin.middleware";
 import {
   getActiveReportForAssociation,
   getActiveReportsForAssociation,
   rejectReportWithClient,
   getVisibleReportsWithClient,
-} from "./reports.service";
+} from "../src/reports/reports.service";
 import {
   rejectReportControllerWithService,
   getVisibleReportsControllerWithService,
-} from "./reports.controller";
-import { clearGeocodingCache, getRegionFromCoordinates, normalizeRegion } from "../lib/geocoding";
-import listReportsRoutes from "./list-reports.routes";
-import reportsRoutes from "./reports.routes";
+} from "../src/reports/reports.controller";
+import {
+  clearGeocodingCache,
+  getRegionFromCoordinates,
+  normalizeRegion,
+} from "../src/lib/geocoding";
+import listReportsRoutes from "../src/reports/list-reports.routes";
+import reportsRoutes from "../src/reports/reports.routes";
 
 function responseMock() {
   return {
