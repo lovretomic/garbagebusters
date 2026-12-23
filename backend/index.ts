@@ -3,6 +3,7 @@ import path from "node:path";
 import express from "express";
 import volunteerRoutes from "./src/volunteers/volunteers.routes";
 import actionsRoutes from "./src/actions/actions.routes";
+import { requireNotBlocked } from "./src/auth/auth.middleware";
 import authRoutes from "./src/auth/auth.routes";
 import session from "express-session";
 import reportsRoutes from "./src/reports/reports.routes";
@@ -71,6 +72,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(requireNotBlocked);
 
 app.use("/actions", actionsRoutes);
 app.use("/auth", authRoutes);

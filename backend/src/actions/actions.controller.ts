@@ -102,7 +102,9 @@ export async function createAction(req: Request, res: Response) {
       !data.action_time ||
       !data.action_location ||
       typeof reportId !== "number" ||
-      !reportId
+      !Number.isSafeInteger(reportId) ||
+      reportId <= 0 ||
+      reportId > 2147483647
     ) {
       res.status(400).json({
         message: "Invalid or missing action data.",
