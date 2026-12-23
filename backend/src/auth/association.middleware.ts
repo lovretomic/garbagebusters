@@ -5,6 +5,7 @@ export async function requireApprovedAssociation(
   req: Request,
   res: Response,
   next: NextFunction,
+  client: Pick<typeof prisma, "eco_Association"> = prisma,
 ): Promise<void> {
   const userId = req.session.user?.id;
 
@@ -16,7 +17,7 @@ export async function requireApprovedAssociation(
   }
 
   try {
-    const association = await prisma.eco_Association.findUnique({
+    const association = await client.eco_Association.findUnique({
       where: {
         ID_User: userId,
       },
@@ -25,7 +26,7 @@ export async function requireApprovedAssociation(
       },
     });
 
-    if (!association || !association.is_approved) {
+    if (!association || association.is_approved !== true) {
       res.status(403).json({
         message: "Approved eco-association required.",
       });
