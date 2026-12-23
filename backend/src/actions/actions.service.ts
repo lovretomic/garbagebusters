@@ -1,5 +1,10 @@
 import { prisma } from "../lib/prisma";
 import { AppError } from "../error-handling/app.error";
+import {
+  getAssociationRegionWithClient,
+  normalizeOptionalRegion,
+  resolveReportRegion,
+} from "../reports/reports.service";
 
 export async function getActions() {
   const actions = await prisma.cleanup_Action.findMany({
@@ -73,21 +78,53 @@ export async function createActionWithClient(
   organizer: number,
   client: typeof prisma = prisma,
 ) {
+  const associationRegion = await getAssociationRegionWithClient(organizer, client);
+
+  if (!associationRegion) {
+    throw new AppError("Approved eco-association required.", 403);
+  }
+
+  const report = await client.report.findUnique({
+    where: { ID_Report: reportId },
+    select: {
+      report_status: true,
+      GPS_coordinates: true,
+    },
+  });
+
+  if (!report) {
+    throw new AppError("Report not found.", 404);
+  }
+
+  if (report.report_status !== "Prijavljeno") {
+    throw new AppError("Report is not eligible for action creation.", 409);
+  }
+
+  const reportRegion = await resolveReportRegion(report);
+
+  if (!reportRegion || reportRegion !== normalizeOptionalRegion(associationRegion)) {
+    throw new AppError("Report is outside the association region.", 403);
+  }
+
   return client.$transaction(async (tx) => {
-    const report = await tx.report.findUnique({
+    const transactionReport = await tx.report.findUnique({
       where: {
         ID_Report: reportId,
       },
       select: {
         report_status: true,
+        GPS_coordinates: true,
       },
     });
 
-    if (!report) {
+    if (!transactionReport) {
       throw new AppError("Report not found.", 404);
     }
 
-    if (report.report_status !== "Prijavljeno") {
+    if (
+      transactionReport.report_status !== "Prijavljeno" ||
+      transactionReport.GPS_coordinates !== report.GPS_coordinates
+    ) {
       throw new AppError("Report is not eligible for action creation.", 409);
     }
 
@@ -95,6 +132,7 @@ export async function createActionWithClient(
       where: {
         ID_Report: reportId,
         report_status: "Prijavljeno",
+        GPS_coordinates: report.GPS_coordinates,
       },
       data: {
         report_status: "Akcija u tijeku",

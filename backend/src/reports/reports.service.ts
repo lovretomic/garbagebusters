@@ -2,8 +2,11 @@ import { prisma } from "../lib/prisma";
 import { AppError } from "../error-handling/app.error";
 import { getRegionFromCoordinates, normalizeRegion } from "../lib/geocoding";
 
-async function getAssociationRegion(userId: number) {
-  const association = await prisma.eco_Association.findUnique({
+export async function getAssociationRegionWithClient(
+  userId: number,
+  client: Pick<typeof prisma, "eco_Association"> = prisma,
+) {
+  const association = await client.eco_Association.findUnique({
     where: { ID_User: userId },
     select: { is_approved: true, region: true },
   });
@@ -12,10 +15,10 @@ async function getAssociationRegion(userId: number) {
     return null;
   }
 
-  return association.region;
+  return normalizeOptionalRegion(association.region);
 }
 
-function normalizeOptionalRegion(region: string | null): string | null {
+export function normalizeOptionalRegion(region: string | null): string | null {
   if (!region) {
     return null;
   }
@@ -24,7 +27,9 @@ function normalizeOptionalRegion(region: string | null): string | null {
   return normalized || null;
 }
 
-async function resolveReportRegion(report: { GPS_coordinates: string }): Promise<string | null> {
+export async function resolveReportRegion(report: {
+  GPS_coordinates: string;
+}): Promise<string | null> {
   try {
     const region = await getRegionFromCoordinates(report.GPS_coordinates);
     return region ? normalizeRegion(region) : null;
@@ -55,7 +60,7 @@ async function geocodeInBatches<T>(
 }
 
 export async function getActiveReportsForAssociation(userId: number) {
-  const associationRegion = normalizeOptionalRegion(await getAssociationRegion(userId));
+  const associationRegion = await getAssociationRegionWithClient(userId);
 
   if (!associationRegion) {
     return null;
@@ -78,7 +83,7 @@ export async function getActiveReportsForAssociation(userId: number) {
 }
 
 export async function getActiveReportForAssociation(userId: number, reportId: number) {
-  const associationRegion = normalizeOptionalRegion(await getAssociationRegion(userId));
+  const associationRegion = await getAssociationRegionWithClient(userId);
 
   if (!associationRegion) {
     return null;
