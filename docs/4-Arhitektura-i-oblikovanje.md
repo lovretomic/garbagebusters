@@ -134,27 +134,12 @@ ADR pišite samo za odluku čije će obrazloženje ostati važno i nakon promjen
 
 ## 4.6 Koncepti koji prožimaju sustav
 
-**Cilj:** Prepoznati važan mehanizam ili pravilo oblikovanja koje se primjenjuje u više dijelova aplikacije, opisati gdje se planira primijeniti i ažurirati objašnjenje kako implementacija poprima konačan oblik. Uključite samo koncepte koji su važni za ovaj projekt.
+U ovome dijelu prikazani su važni mehanizmi koji se primjenjuju u različitim cijelinama naše aplikacije, uz objašnjenje kako se koriste i gdje se mogu pronaći.
 
-| Aspekt | Mehanizam i mjesto primjene | Dokaz u završnoj implementaciji |
-| --- | --- | --- |
-|  |  |  |
-
-<details>
-<summary><strong>Opis zajedničkog pravila kroz njegovu implementaciju</strong></summary>
-
-**Primjer — CrisisMap:**
 
 | Aspekt | Mehanizam i mjesto primjene | Referenca na kod ili konfiguraciju |
 | --- | --- | --- |
-| Pravilo sustava: autorizacija moderiranja prijava | Poslužiteljski sustav provjerava ovlasti moderatora prije odobravanja ili odbijanja prijave; gumb za prijavu u klijentu nije dovoljna zaštita. | Pri završnom pregledu pokažite provjeru ovlasti u poslužiteljskom sustavu i ispitivanje neovlaštenog pristupa. |
-| Zajedničko implementacijsko pravilo: provjera lokacije | Granica podnošenja prijave odbija nedostajuće ili nevaljane koordinate prije pohrane prijave. | Pri završnom pregledu pokažite pravilo provjere i ispitivanje s nevaljanim koordinatama. |
-
-**Analiza primjera:** Prvi redak opisuje zaštitu preko granice sustava; drugi pravilo zajedničko različitim putovima podnošenja prijave. Odaberite aspekte koji stvarno utječu na vaš projekt.
-
-Obrasci poput Dependency Injection ili Repository pripadaju ovdje samo kada ih kod stvarno koristi i kada objašnjavaju zajedničko pravilo oblikovanja. Tvrdnja „sustav koristi autentikaciju” sama po sebi ne govori čitatelju gdje se provjera provodi niti što štiti. Sigurnost, bilježenje događaja i obrada pogrešaka ne trebaju svaki zaseban pododjeljak po zadanom pravilu.
-
-</details>
+|Jedinstven pristup bazi podataka|Svi backend moduli pristupaju bazi isključivo preko zajedničkog Prisma Clienta bez ručnog pisanja SQL koda|Link na [Prisma shemu](../backend/prisma/schema.prisma).|
 
 ## 4.7 Arhitekturni rizici i tehnički dug
 
