@@ -68,26 +68,14 @@ U dijagramu ispod prikazan je život prijave. Sve kreće prijavom lokacije koris
 
 ### 4.4.2 Reprezentativni UML dijagram stanja
 
-**Cilj:** Prikazati važna stanja jednog domenskog objekta ili eksplicitno upravljanog načina rada sustava te događaje ili uvjete koji ih mijenjaju.
+U sljedećem dijagramu prikazan je životni ciklus (stanja) prijave divljeg odlagališta. Redar može odbaciti prijavu, doraditi je ili je poslati na službenu sanaciju, a u suprotnom je eko-udruga može preuzeti i pokrenuti akciju čišćenja. Prijava u stanju Akcija u tijeku zadržava status žute pribadače sve dok redar ne potvrdi da je lokacija uspješno očišćena. Ako redar odbaci prijavu, njezin životni ciklus odmah završava, a u suprotnom čeka da lokacija bude očišćena.
 
-**Vlasnik stanja i razlog odabira:** [Navedite objekt ili način rada sustava, kako se njegovo stanje prepoznaje i zašto su prijelazi važni.]  
-**Dijagram stanja:** [Ugradite čitljiv UML dijagram stanja.]  
-**PlantUML izvor:** [Poveznica na odgovarajuću `.puml` datoteku.]
+![Dijagram stanja prijave divljeg odlagališta](./assets/diagrams/4-5-ecosentry-report-SM.png)
 
-<details>
-<summary><strong>Načini rada i dostupnost usluge</strong></summary>
+**Slika 4.5. Dijagram stanja prijave divljeg odlagališta**
 
-**Primjer — CrisisMap:** Način koordinacije kriznog događaja mijenja se kako se događaj procjenjuje i rješava. Istodobno se korisniku vidljiva dostupnost aplikacije može neovisno mijenjati kada pružatelj karte ili poslužiteljski sustav postanu nedostupni.
+**PlantUML izvor:** [izvor](./puml/4-5-ecosentry-report-SM.puml)
 
-![Dijagram stanja prijave kriznog događaja](./assets/diagrams/4-5-crisismap-report-SM.svg)
-
-**Slika 4.5. Dijagram stanja prijave kriznog događaja**
-
-**PlantUML izvor:** [izvor](./puml/4-5-crisismap-report-SM.puml)
-
-**Analiza primjera:** Dvije regije opisuju neovisne aspekte modeliranog sustava: način koordinacije kriznog događaja i opaženu dostupnost usluge. Izvode se paralelno; aktivni krizni događaj može postojati uz normalno ili ograničeno pružanje usluge. Grane nakon oporavka poslužiteljskog sustava uzimaju u obzir da pružatelj karte možda i dalje nije dostupan. Prijelazi stanja imaju imenovane okidače ili uvjete umjesto da budu samo popis zaslona. Ovaj oblik koristite samo ako aplikacija stvarno održava ili pouzdano izvodi obje vrste stanja. Projekt čiji važan životni ciklus pripada prijavi, rezervaciji ili narudžbi treba modelirati taj objekt; složenost dijagrama nije kriterij vrednovanja. Pri završnom pregledu model stanja usporedite s ponašanjem koje pokrenuta aplikacija stvarno podržava.
-
-</details>
 
 ## 4.5 Zapisi arhitekturnih odluka
 

@@ -1,0 +1,29 @@
+@startuml 
+title EcoSentry - Dijagram stanja prijave divljeg odlagališta
+
+state "Prijavljeno: crvena pribadača" as Prijavljeno
+state "Odbačena prijava" as Odbaceno
+state "Službena sanacija" as Sanacija
+state "Akcija u tijeku: žuta pribadača" as Akcija
+state "Čeka potvrdu sanacije" as Potvrda
+state "Očišćeno: zelena pribadača" as Ocisceno
+
+[*] --> Prijavljeno: građanin podnosi prijavu divljeg odlagališta (fotografija, GPS koordinate, kategorija)
+Prijavljeno --> Prijavljeno: redar vrši potrebne promjene u prijavi
+
+Prijavljeno --> Odbaceno : redar odbacuje prijavu građanina / obavijest građaninu da je prijava odbačena 
+Odbaceno --> [*]
+
+Prijavljeno --> Sanacija: otpad prevelik ili opasan / redar šalje nalog / obavijest građaninu
+Prijavljeno --> Akcija: eko-udruga kreira akciju čišćenja / unos termina akcije u Google Calendar / obavijest građaninu
+Akcija --> Akcija: nevrijeme / odgoda termina i ažuriranje kalendara
+Akcija --> Potvrda: eko-udruga šalje dokaz o sanaciji
+Potvrda --> Akcija: redar odbija dokaz o očišćenoj lokaciji (zahtijeva doradu)
+
+Sanacija --> Ocisceno: sanacija dovršena / obavijest građaninu
+Potvrda --> Ocisceno: redar prihvaća dokaz o očišćenoj lokaciji / obavijest građaninu
+Ocisceno --> [*]
+
+
+
+@enduml
