@@ -144,7 +144,7 @@ U ovome dijelu prikazani su važni mehanizmi koji se primjenjuju u različitim c
 |Validacija prijava i poslovnih ograničenja|Valjanost podataka iz prijave provjerava se u reports modulu u ../backend/reports/reports.controller.ts Provjeru akcija, njihove popunjenosti vrši se u actions modulu, a kako bi se osigurala svaka prijava volontera i onemogućila interferencija korisnika koriste se transakcije za upravljanje bazom. Istim mehanizmom osigurava se i da se isti korisnik ne može prijaviti na akciju na koju je već prijavljen|Validacija podataka o prijavi vrši se [ovdje](../backend/src/reports/reports.controller.ts). Provjera kapaciteta akcije [ovdje](../backend/src/actions/actions.service.ts), a prijava na akciju [ovdje](../backend/src/volunteers/volunteers.service.ts).|
 |Upravljanje stanjima prijave|Svakom prijavom može upravljati sustav i administrator. Prilikom stvaranja prijave dodjeljuje joj se status "Prijavljeno", redar joj nakon pregleda može dati status "Odbačeno", "Službena sanacija" ukoliko čišćenje dodjeljuje nekoj tvrtci koja nije aktor ili ostaviti status prijavljeno koji čeka eko-udrugu da se preuzme i tada dobije status "Akcija u tijeku". Nakon što se izvrši akcija i prilože fotografije o završetku sanacije i iste odobri redar status se postavlja na "Očišćeno".|Otvaranje i odbijanje prijava vrši se u [ovom modulu](../backend/src/reports/reports.service.ts), a prilaganje i provjera fotografija [ovdje](../backend/src/after-photos/after-photos.service.ts). Zatvaranje akcije i potvrda fotografija vrši se u [closure-requrst modulu](../backend/src/closure-requests).|
 |Vanjski API-ji|Kako bi aplikacija funkcionirala u potpunosti potrebna je integracija vanjskih servisa. Koristi se Google Maps API za prikaz lokacija i karte, Google Calendar API za siinkronizaciju s kalendarom i OpenWeatherMap API za vremensku prognozu, a dodatno za funkcioniranje servera vanjski servisi Cloudinary za pohranu fotografija i NeonDB za pohranu podataka udaljenu bazu podataka.|[OpenWeatherMap](../backend/src/weather) [Google Calendar](../backend/src/calendar) [Google Maps](../frontend/src/pages/CitizenMapPage/CitizenMapPage.tsx)
-||||
+
 
 ## 4.7 Arhitekturni rizici i tehnički dug
 
@@ -158,7 +158,8 @@ U ovome dijelu prikazani su važni mehanizmi koji se primjenjuju u različitim c
 | --- | --- | --- |
 |Ovisnost o vanjskim servisima(Google Maps API, Google Calendar API i OpenWeatherMap API)|Nedostupnost vanjskih servisa može onemogućiti prikaz karte, sinkronizaciju događaja ili dohvaćanje vremenske prognoze|Korisniku se prikazuje poruka o pogrešci te se sustav pri tome ne reši ako jedan ili više servisa ne rade|
 |Generiranje prisma koda nakon promjena|Ako se nakon promjena ne generira ponovo Prisma Client, dolazi do neusklađenosti typeScript koda i sheme baze|Timski dogovor da se nakon svake izmjene ponovo generira Prisma Client|
-||||
+|Upravljanje korisničkim računima i inicijalnim lozinkama|Pogreška pri kreiranju računa od strane administratora, nepravilna promjena inicijalne lozinke ili pogrešno dodijeljena prava mogu blokirati pristup korisnicima ili omogućiti neovlašten pristup tuđim funkcionalnostima|Sva logika prijave, promjene lozinke obrađena je u modulu ../backend/src/auth|
+|Istovremena prijava više volontera na zadnje slobodno mjesto akcije|Ako se dvoje građana u istom trenu prijavljuje na istu akciju, oba zahtjeva mogu proći te se maksimalni broj prekoračiti|Provjera popunjenosti vrši se u ../backend/src/volunteers gdje se popunjenost provjerava u bazi podataka kako nebi došlo do prekoračenja maksimalnog broja prijavljenih|
 
 
 **Primjer — EcoSentry, domenski rizik:** 
@@ -169,7 +170,7 @@ U ovome dijelu prikazani su važni mehanizmi koji se primjenjuju u različitim c
 |Nepovoljni vremenski uvjeti tijekom akcije čišćenja|Loši vremenski uvjeti mogu onemogućiti provedbu akcije|Sustav dohvaća vremensku prognozu putem OpenWeatherMap API-ja, što pomaže u biranju datuma akcija čišćenja na dane kada je vrijeme prihvatljivo|
 |Građani mogu slati netočne ili lažne prijave|Neke prijave s krivim ili lažnim podacima mogu rezultirati nepotrebnim angažiranjem komunalnih službi ili volontera na mjestima gdje čišćenje nije potrebno|Svaka prijava prolazi provjeru komunalnog redara, koji može odbaciti prijavu ako određeni sadržaj prijave nije valjan|
 |Lažno predstavljanje eko-udruga|Neovlaštena osoba bi se mogla predstavljati kao organizacija i prikupljati podatke volontera ili se prijavljivati za akcije čišćenja koje neće odraditi|Komunalni redar (admin) ručno provjerava i odobrava profile eko-udruga te nakon što je siguran, daje im pravo pistupa i organiziranja akcija|
-||||
+
 
 
 
