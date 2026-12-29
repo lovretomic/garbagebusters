@@ -9,6 +9,7 @@ import CitizenPageLayout from "./CitizenPageLayout";
 import CitizenNotificationsPage from "../pages/CitizenNotificationsPage";
 import CitizenHomePage from "../pages/CitizenHomePage";
 import CitizenMapPage from "../pages/CitizenMapPage";
+import NewReportPage from "../pages/NewReportPage";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -19,6 +20,7 @@ const router = createBrowserRouter(
         <Route path="notifications" element={<CitizenNotificationsPage />} />
         <Route path="map" element={<CitizenMapPage />} />
       </Route>
+      <Route path="new-report" element={<NewReportPage />} />
       <Route path="*" element={<h1>404 Not Found</h1>} />
     </>,
   ),
