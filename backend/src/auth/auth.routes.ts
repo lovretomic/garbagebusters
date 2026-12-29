@@ -107,6 +107,12 @@ router.get("/google/callback", async (req, res) => {
       },
     });
 
+    if (user?.is_blocked) {
+      return res.status(403).json({
+        error: "User account is blocked.",
+      });
+    }
+
     if (!user) {
       const existingEmail = await prisma.app_User.findUnique({
         where: {
@@ -241,6 +247,13 @@ router.post("/admin/login", async (req, res) => {
     if (!user || !user.admin || !(await verifyPassword(password, user.password))) {
       res.status(401).json({
         message: "Invalid username or password.",
+      });
+      return;
+    }
+
+    if (user.is_blocked) {
+      res.status(403).json({
+        message: "User account is blocked.",
       });
       return;
     }

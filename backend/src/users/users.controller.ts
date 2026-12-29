@@ -5,6 +5,7 @@ import {
   createAdminUser as createAdminUserService,
   getUserById as getUserByIdService,
   updateUserById as updateUserByIdService,
+  blockUser as blockUserService,
   type UpdateUserInput,
 } from "./users.service";
 
@@ -205,6 +206,43 @@ export async function updateUserById(req: Request, res: Response) {
 
     return res.status(500).json({
       message: "Failed to update user.",
+    });
+  }
+}
+
+export async function blockUser(req: Request, res: Response) {
+  const rawUserId = req.params.id;
+  const userId =
+    typeof rawUserId === "string" && /^[0-9]+$/.test(rawUserId) ? Number(rawUserId) : NaN;
+
+  if (!Number.isSafeInteger(userId) || userId < 1 || userId > 2147483647) {
+    return res.status(400).json({
+      message: "Invalid user ID.",
+    });
+  }
+
+  if (req.session.user?.id === userId) {
+    return res.status(403).json({
+      message: "Administrators cannot block themselves.",
+    });
+  }
+
+  try {
+    const user = await blockUserService(userId);
+    return res.status(200).json({
+      ...user,
+      id: user.ID_User,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({
+        message: error.message,
+      });
+    }
+
+    console.error("Failed to block user:", error);
+    return res.status(500).json({
+      message: "Failed to block user.",
     });
   }
 }

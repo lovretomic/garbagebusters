@@ -11,6 +11,7 @@ export async function getAllUsers() {
         surname: true,
         username: true,
         email: true,
+        is_blocked: true,
       },
     });
   } catch (error) {
@@ -47,6 +48,7 @@ export async function createAdminUser(data: {
       surname: true,
       username: true,
       email: true,
+      is_blocked: true,
     },
   });
 }
@@ -62,6 +64,7 @@ export async function getUserById(userId: number) {
       surname: true,
       username: true,
       email: true,
+      is_blocked: true,
     },
   });
 
@@ -87,6 +90,44 @@ export async function updateUserById(userId: number, data: UpdateUserInput) {
 
   if (result.count === 0) {
     throw new AppError("User not found.", 404);
+  }
+
+  return getUserById(userId);
+}
+
+export async function blockUser(userId: number) {
+  const target = await prisma.app_User.findUnique({
+    where: { ID_User: userId },
+    select: {
+      is_blocked: true,
+      admin: { select: { ID_User: true } },
+    },
+  });
+
+  if (!target) {
+    throw new AppError("User not found.", 404);
+  }
+
+  if (target.admin) {
+    throw new AppError("Administrators cannot be blocked.", 403);
+  }
+
+  if (target.is_blocked) {
+    throw new AppError("User is already blocked.", 409);
+  }
+
+  const result = await prisma.app_User.updateMany({
+    where: {
+      ID_User: userId,
+      is_blocked: false,
+    },
+    data: {
+      is_blocked: true,
+    },
+  });
+
+  if (result.count === 0) {
+    throw new AppError("User is already blocked.", 409);
   }
 
   return getUserById(userId);
