@@ -79,46 +79,23 @@ U sljedećem dijagramu prikazan je životni ciklus (stanja) prijave divljeg odla
 
 ## 4.5 Zapisi arhitekturnih odluka
 
-**Cilj:** Sačuvati razloge i obrazložiti odabrane važne arhitekturne odluke kada tablica u odjelku 4.1 nije dovoljna za očuvanje konteksta, razmatranih alternativa i prihvaćenih kompromisa.
+U tablici ispod prikazane su ključne arhitekturne odluke donesene tijekom razvoja sustava EcoSentry. Iz tablice vidljive su razmatrane alternative, obrazloženja te statusi svake od tih odluka.
 
-Napišite nekoliko ADR-a samo za važne odluke čije obrazloženje, alternative i kompromis treba sačuvati. Ostale arhitekturne odluke dovoljno je zabilježiti u tablici.
+|**ID**|**Datum**|**Odluka**|**Razmatrana alternativa**|**Obrazloženje i kompromis**|**Status**|
+|---|---|---|---|---|---|
+|ADR-01|14.10.2026.|Korištenje jedinstvenog backend API-ja temeljenog na Node.js i Expressu|Razdvajanje backend funkcionalnosti u zasebne mikroservise|Jednostavnije održavanje, razvoj i integracija svih modula unutar jednog sustava. Nedostatak je što kvar backend poslužitelja može utjecati na sve funkcionalnosti.|Prihvaćeno|
+|ADR-02|28.10.2026.|Korištenje PostgreSQL baze podataka uz Prisma ORM|Korištenje MongoDB baze podataka ili izravnih SQL upita|Relacijska baza omogućuje dosljedno povezivanje korisnika, prijava, akcija i volontera, dok Prisma pojednostavljuje pristup podacima. Kompromis je dodatna ovisnost o ORM alatu.|Prihvaćeno|
+|ADR-03|18.10.2026.|Implementacija prijave putem Google OAuth 2.0 protokola|Vlastita implementacija registracije i autentifikacije pomoću lozinki|Omogućuje jednostavniju i sigurniju prijavu bez potrebe za pohranjivanjem korisničkih lozinki. Nedostatak je ovisnost o dostupnosti Googleovog servisa.|Prihvaćeno|
+|ADR-04|14.11.2026.|Pohrana fotografija putem Cloudinary servisa|Pohrana fotografija izravno u bazu podataka ili na poslužitelj|Cloudinary omogućuje vanjsku pohranu i jednostavnije upravljanje fotografijama prije i nakon ekoloških akcija. Nedostatak je ovisnost o vanjskom servisu.|Prihvaćeno|
+|ADR-05|18.10.2026.|Korištenje OpenWeatherMap API-ja za dohvat vremenskih podataka|Vlastita implementacija vremenske prognoze ili izostavljanje vremenskih informacija|Omogućuje prikaz vremenskih uvjeta relevantnih za planirane ekološke akcije bez razvoja vlastitog sustava za meteorološke podatke. Nedostatak je ovisnost o dostupnosti vanjskog API-ja.|Prihvaćeno|
+|ADR-06|18.10.2026.|Integracija Google Calendara za evidentiranje ekoloških akcija|Razvoj vlastitog kalendarskog sustava unutar aplikacije|Omogućuje korisnicima povezivanje planiranih akcija s Google kalendarom. Kompromis je potreba za dodatnom OAuth autorizacijom i upravljanjem pristupom kalendaru.|Prihvaćeno|
+|ADR-07|10.11.2026.|Implementacija autorizacije na temelju korisničkih uloga|Jednaka razina pristupa svim prijavljenim korisnicima|Različite uloge, poput građana, volontera, čuvara i administratora, imaju različite ovlasti. Time se povećava sigurnost sustava, ali je potrebno dodatno provjeravati ovlasti pri pristupu pojedinim funkcionalnostima.|Prihvaćeno|
+|ADR-08|10.11.2026.|Korištenje sesijske autentifikacije uz pohranu sesija u PostgreSQL bazi|Korištenje JWT tokena za autentifikaciju|Sesije omogućuju centralizirano upravljanje prijavama korisnika i jednostavnije poništavanje sesije prilikom odjave. Nedostatak je potreba za održavanjem sesijske pohrane na poslužitelju.|Prihvaćeno|
 
-**Detaljni zapis arhitekturne odluke (engl. Architecture Decision Record, ADR), kada odluka zahtijeva dodatno objašnjenje:**
 
-### ADR-[ID]: [Naslov odluke]
 
-| Polje | Zapis odluke |
-| --- | --- |
-| Kontekst i cilj | [Koji je arhitekturni problem učinio ovu odluku potrebnom?] |
-| Kriteriji odluke | [Što je timu stvarno bilo važno?] |
-| Razmatrane alternative | [Realne mogućnosti koje je tim razmotrio, ukratko.] |
-| Odluka i obrazloženje | [Odabrana mogućnost, zašto je odabrana i čega se tim odrekao.] |
-| Status | [Predloženo, prihvaćeno ili zamijenjeno; ako je primjenjivo, poveznica na novu odluku.] |
 
-ADR pišite samo za odluku čije će obrazloženje ostati važno i nakon promjene implementacije. Značajna promjena odluke može se zabilježiti novim ADR-om koji zamjenjuje stari; rutinski odabiri alata ne trebaju detaljne zapise. Promjene dogovorenog opsega pripadaju zahtjevima i njihovoj povijesti promjena; povratna informacija o zadatku ostaje uz odgovarajući zadatak.
 
-<details>
-<summary><strong>Odabir jednog poslužiteljskog sustava umjesto zasebno postavljenih usluga</strong></summary>
-
-**Primjer — CrisisMap, ADR-01:**
-
-| ID | Datum | Odluka | Razmatrana alternativa | Obrazloženje i kompromis | Status |
-| --- | --- | --- | --- | --- | --- |
-| ADR-01 | [Datum odluke] | Jedan poslužiteljski API za obradu prijava | Zasebno postavljene usluge za prijave i resurse | Manji napor postavljanja i integracije za odobreni opseg; kvar poslužiteljskog sustava može utjecati na obje funkcionalnosti. | Prihvaćeno |
-
-### ADR-01: Jedan poslužiteljski API za obradu prijava
-
-| Polje | Zapis odluke |
-| --- | --- |
-| Kontekst i cilj | Tim tijekom jednog semestra mora izraditi i javno postaviti prijavljivanje kriznih događaja i prikaz usmjeren na kartu. |
-| Kriteriji odluke | Tim može izraditi, integrirati, postaviti i objasniti rješenje; komponente i dalje imaju prepoznatljive odgovornosti. |
-| Razmatrane alternative | **Jedan poslužiteljski sustav:** moduli dijele aplikaciju koja se postavlja kao cjelina. **Zasebne usluge:** svaka se može izvoditi neovisno, ali zahtijeva dodatni rad na integraciji i postavljanju. |
-| Odluka i obrazloženje | Odabrati jedan poslužiteljski sustav s jasno odvojenim odgovornostima vezanim uz prijave. Time se smanjuje rad na postavljanju, uz prihvaćanje da kvar tog sustava može istodobno utjecati na rad s prijavama. |
-| Status | Prihvaćeno. |
-
-**Analiza primjera:** Strategija rješenja navodi trenutačni pristup; ADR-01 čuva alternative i kriterije koji su do njega doveli. Dijagrami komponenata i razmještaja trebaju odražavati odabrani pristup kako se sustav razvija. Zaseban ADR koristan je za važnu odluku, a ne za svaki odabir alata.
-
-</details>
 
 ## 4.6 Koncepti koji prožimaju sustav
 
