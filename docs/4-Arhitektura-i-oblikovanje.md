@@ -4,6 +4,8 @@
 
 U nastavku su opisane ključne arhitekturne odluke koje su najviše utjecale na naše rješenje, uz obrazloženje zašto su baš one odabrane u sklopu ovog projekta.
 
+
+
 | Odluka | Razmatrana alternativa | Projektno specifično obrazloženje i kompromis |
 | --- | --- | --- |
 | Pristup bazi podataka preko Prisme | Ručno pisani SQL upiti  | Prisma omogućuje povezivanje backend dijela aplikacije s bazom preko definiranih modela. TypeScript tipovi automatski se generiraju te se time smanjuje mogućnost pogreške. Uz to Prisma olakšava ažuriranje baze podataka bez potrebe za ručnim mijenjanjem SQL koda. Loša strana: nakon svake promjene sheme članovi tima moraju ponovo generirati Prisma kod |
@@ -16,6 +18,8 @@ U nastavku su opisane ključne arhitekturne odluke koje su najviše utjecale na 
 ## 4.2 Gradivni blokovi i UML dijagram komponenata
 
 U ovom dijelu je prikazano kako je sustav podijeljen na komponente, što je odgovornost svake od njih i zašto su granice među njima postavljene baš ovako. 
+
+
 
 | Dio | Odgovornost | Razlog za ovu granicu |
 | --- | --- | --- |
@@ -51,151 +55,94 @@ U dijagramu ispod su prikazani glavni razredi sustava, njihovi atributi i veze m
 
 ## 4.4 Ponašanje tijekom izvođenja
 
-**Cilj:** Objasniti jednu važnu interakciju među dijelovima koji se izvode i životni ciklus jednog smislenog objekta. Odaberite primjere koji otkrivaju odluke ili neuspješne putove umjesto izrade dijagrama za svaku CRUD radnju.
-
 ### 4.4.1 Reprezentativni UML sekvencijski dijagram
 
-**Cilj:** Prikazati redoslijed poruka za jedan reprezentativni scenarij i odgovore na važnu alternativu.
+U dijagramu ispod prikazan je život prijave. Sve kreće prijavom lokacije korisnika,a nakon toga redar pregledava prijavu te odlučuje tko će obraditi zadanu prijavu. Građanin se može prijaviti na akcije čišćenja koje nisu popunjene. Nakon što je lokacija očišćena, ažuriraju se fotografije, pribadače i status prijave te građanin koji je prijavio dobiva potvrdu da je lokacija očišćena.
 
-**Scenarij:** [Naziv interakcije; dodajte UC ID ako postoji.]  
-**sekvencijski dijagram:** [Ugradite čitljiv UML sekvencijski dijagram.]  
-**PlantUML izvor:** [Poveznica na odgovarajuću `.puml` datoteku.]
 
-<details>
-<summary><strong>Odabir lokacije, provjera valjanosti i podnošenje prijave</strong></summary>
+![Sekvencijski dijagram podnošenja prijave kriznog događaja](./assets/diagrams/4-4-ecosentry-report-lifecycle-SD.svg)
 
-**Primjer — CrisisMap:** Građanin podnosi prijavu kriznog događaja nakon što ručno odabere lokaciju ili zatraži položaj uređaja. Interakcija prikazuje i što se događa kada je pristup lokaciji odbijen, podaci prijave nisu valjani ili pohrana ne uspije.
+**Slika 4.4. Sekvencijski dijagram prijave i obrade prijave zbrinajvanja okoliša**
 
-![Sekvencijski dijagram podnošenja prijave kriznog događaja](./assets/diagrams/4-4-crisismap-report-submission-SD.svg)
+**PlantUML izvor:** [izvor](./puml/4-4-ecosentry-report-lifecycle-SD.puml)
 
-**Slika 4.4. Sekvencijski dijagram podnošenja prijave kriznog događaja**
 
-**PlantUML izvor:** [izvor](./puml/4-4-crisismap-report-submission-SD.puml)
-
-**Analiza primjera:** Dva načina odabira lokacije te alternative provjere i pohrane imaju različite posljedice za korisnika; usporedite ih s odgovarajućim obrascem uporabe i njegovim alternativnim tijekovima. API preglednika za lokaciju mogućnost je preglednika; web-klijent, API, usluga i pohrana odgovaraju prikazu komponenata. Odaberite grane koje pomažu objasniti scenarij vašeg projekta i završni dijagram uskladite s implementiranom interakcijom.
-
-</details>
 
 ### 4.4.2 Reprezentativni UML dijagram stanja
 
-**Cilj:** Prikazati važna stanja jednog domenskog objekta ili eksplicitno upravljanog načina rada sustava te događaje ili uvjete koji ih mijenjaju.
+U sljedećem dijagramu prikazan je životni ciklus (stanja) prijave divljeg odlagališta. Redar može odbaciti prijavu, doraditi je ili je poslati na službenu sanaciju, a u suprotnom je eko-udruga može preuzeti i pokrenuti akciju čišćenja. Prijava u stanju Akcija u tijeku zadržava status žute pribadače sve dok redar ne potvrdi da je lokacija uspješno očišćena. Ako redar odbaci prijavu, njezin životni ciklus odmah završava, a u suprotnom čeka da lokacija bude očišćena.
 
-**Vlasnik stanja i razlog odabira:** [Navedite objekt ili način rada sustava, kako se njegovo stanje prepoznaje i zašto su prijelazi važni.]  
-**Dijagram stanja:** [Ugradite čitljiv UML dijagram stanja.]  
-**PlantUML izvor:** [Poveznica na odgovarajuću `.puml` datoteku.]
+![Dijagram stanja prijave divljeg odlagališta](./assets/diagrams/4-5-ecosentry-report-SM.png)
 
-<details>
-<summary><strong>Načini rada i dostupnost usluge</strong></summary>
+**Slika 4.5. Dijagram stanja prijave divljeg odlagališta**
 
-**Primjer — CrisisMap:** Način koordinacije kriznog događaja mijenja se kako se događaj procjenjuje i rješava. Istodobno se korisniku vidljiva dostupnost aplikacije može neovisno mijenjati kada pružatelj karte ili poslužiteljski sustav postanu nedostupni.
+**PlantUML izvor:** [izvor](./puml/4-5-ecosentry-report-SM.puml)
 
-![Dijagram stanja prijave kriznog događaja](./assets/diagrams/4-5-crisismap-report-SM.svg)
-
-**Slika 4.5. Dijagram stanja prijave kriznog događaja**
-
-**PlantUML izvor:** [izvor](./puml/4-5-crisismap-report-SM.puml)
-
-**Analiza primjera:** Dvije regije opisuju neovisne aspekte modeliranog sustava: način koordinacije kriznog događaja i opaženu dostupnost usluge. Izvode se paralelno; aktivni krizni događaj može postojati uz normalno ili ograničeno pružanje usluge. Grane nakon oporavka poslužiteljskog sustava uzimaju u obzir da pružatelj karte možda i dalje nije dostupan. Prijelazi stanja imaju imenovane okidače ili uvjete umjesto da budu samo popis zaslona. Ovaj oblik koristite samo ako aplikacija stvarno održava ili pouzdano izvodi obje vrste stanja. Projekt čiji važan životni ciklus pripada prijavi, rezervaciji ili narudžbi treba modelirati taj objekt; složenost dijagrama nije kriterij vrednovanja. Pri završnom pregledu model stanja usporedite s ponašanjem koje pokrenuta aplikacija stvarno podržava.
-
-</details>
 
 ## 4.5 Zapisi arhitekturnih odluka
 
-**Cilj:** Sačuvati razloge i obrazložiti odabrane važne arhitekturne odluke kada tablica u odjelku 4.1 nije dovoljna za očuvanje konteksta, razmatranih alternativa i prihvaćenih kompromisa.
+U tablici ispod prikazane su ključne arhitekturne odluke donesene tijekom razvoja sustava EcoSentry. Iz tablice vidljive su razmatrane alternative, obrazloženja te statusi svake od tih odluka.
 
-Napišite nekoliko ADR-a samo za važne odluke čije obrazloženje, alternative i kompromis treba sačuvati. Ostale arhitekturne odluke dovoljno je zabilježiti u tablici.
 
-**Detaljni zapis arhitekturne odluke (engl. Architecture Decision Record, ADR), kada odluka zahtijeva dodatno objašnjenje:**
 
-### ADR-[ID]: [Naslov odluke]
+|**ID**|**Datum**|**Odluka**|**Razmatrana alternativa**|**Obrazloženje i kompromis**|**Status**|
+|---|---|---|---|---|---|
+|ADR-01|14.10.2026.|Korištenje jedinstvenog backend API-ja temeljenog na Node.js i Expressu|Razdvajanje backend funkcionalnosti u zasebne mikroservise|Jednostavnije održavanje, razvoj i integracija svih modula unutar jednog sustava. Nedostatak je što kvar backend poslužitelja može utjecati na sve funkcionalnosti.|Prihvaćeno|
+|ADR-02|28.10.2026.|Korištenje PostgreSQL baze podataka uz Prisma ORM|Korištenje MongoDB baze podataka ili izravnih SQL upita|Relacijska baza omogućuje dosljedno povezivanje korisnika, prijava, akcija i volontera, dok Prisma pojednostavljuje pristup podacima. Kompromis je dodatna ovisnost o ORM alatu.|Prihvaćeno|
+|ADR-03|18.10.2026.|Implementacija prijave putem Google OAuth 2.0 protokola|Vlastita implementacija registracije i autentifikacije pomoću lozinki|Omogućuje jednostavniju i sigurniju prijavu bez potrebe za pohranjivanjem korisničkih lozinki. Nedostatak je ovisnost o dostupnosti Googleovog servisa.|Prihvaćeno|
+|ADR-04|14.11.2026.|Pohrana fotografija putem Cloudinary servisa|Pohrana fotografija izravno u bazu podataka ili na poslužitelj|Cloudinary omogućuje vanjsku pohranu i jednostavnije upravljanje fotografijama prije i nakon ekoloških akcija. Nedostatak je ovisnost o vanjskom servisu.|Prihvaćeno|
+|ADR-05|18.10.2026.|Korištenje OpenWeatherMap API-ja za dohvat vremenskih podataka|Vlastita implementacija vremenske prognoze ili izostavljanje vremenskih informacija|Omogućuje prikaz vremenskih uvjeta relevantnih za planirane ekološke akcije bez razvoja vlastitog sustava za meteorološke podatke. Nedostatak je ovisnost o dostupnosti vanjskog API-ja.|Prihvaćeno|
+|ADR-06|18.10.2026.|Integracija Google Calendara za evidentiranje ekoloških akcija|Razvoj vlastitog kalendarskog sustava unutar aplikacije|Omogućuje korisnicima povezivanje planiranih akcija s Google kalendarom. Kompromis je potreba za dodatnom OAuth autorizacijom i upravljanjem pristupom kalendaru.|Prihvaćeno|
+|ADR-07|10.11.2026.|Implementacija autorizacije na temelju korisničkih uloga|Jednaka razina pristupa svim prijavljenim korisnicima|Različite uloge, poput građana, volontera, čuvara i administratora, imaju različite ovlasti. Time se povećava sigurnost sustava, ali je potrebno dodatno provjeravati ovlasti pri pristupu pojedinim funkcionalnostima.|Prihvaćeno|
+|ADR-08|10.11.2026.|Korištenje sesijske autentifikacije uz pohranu sesija u PostgreSQL bazi|Korištenje JWT tokena za autentifikaciju|Sesije omogućuju centralizirano upravljanje prijavama korisnika i jednostavnije poništavanje sesije prilikom odjave. Nedostatak je potreba za održavanjem sesijske pohrane na poslužitelju.|Prihvaćeno|
 
-| Polje | Zapis odluke |
-| --- | --- |
-| Kontekst i cilj | [Koji je arhitekturni problem učinio ovu odluku potrebnom?] |
-| Kriteriji odluke | [Što je timu stvarno bilo važno?] |
-| Razmatrane alternative | [Realne mogućnosti koje je tim razmotrio, ukratko.] |
-| Odluka i obrazloženje | [Odabrana mogućnost, zašto je odabrana i čega se tim odrekao.] |
-| Status | [Predloženo, prihvaćeno ili zamijenjeno; ako je primjenjivo, poveznica na novu odluku.] |
 
-ADR pišite samo za odluku čije će obrazloženje ostati važno i nakon promjene implementacije. Značajna promjena odluke može se zabilježiti novim ADR-om koji zamjenjuje stari; rutinski odabiri alata ne trebaju detaljne zapise. Promjene dogovorenog opsega pripadaju zahtjevima i njihovoj povijesti promjena; povratna informacija o zadatku ostaje uz odgovarajući zadatak.
 
-<details>
-<summary><strong>Odabir jednog poslužiteljskog sustava umjesto zasebno postavljenih usluga</strong></summary>
 
-**Primjer — CrisisMap, ADR-01:**
 
-| ID | Datum | Odluka | Razmatrana alternativa | Obrazloženje i kompromis | Status |
-| --- | --- | --- | --- | --- | --- |
-| ADR-01 | [Datum odluke] | Jedan poslužiteljski API za obradu prijava | Zasebno postavljene usluge za prijave i resurse | Manji napor postavljanja i integracije za odobreni opseg; kvar poslužiteljskog sustava može utjecati na obje funkcionalnosti. | Prihvaćeno |
-
-### ADR-01: Jedan poslužiteljski API za obradu prijava
-
-| Polje | Zapis odluke |
-| --- | --- |
-| Kontekst i cilj | Tim tijekom jednog semestra mora izraditi i javno postaviti prijavljivanje kriznih događaja i prikaz usmjeren na kartu. |
-| Kriteriji odluke | Tim može izraditi, integrirati, postaviti i objasniti rješenje; komponente i dalje imaju prepoznatljive odgovornosti. |
-| Razmatrane alternative | **Jedan poslužiteljski sustav:** moduli dijele aplikaciju koja se postavlja kao cjelina. **Zasebne usluge:** svaka se može izvoditi neovisno, ali zahtijeva dodatni rad na integraciji i postavljanju. |
-| Odluka i obrazloženje | Odabrati jedan poslužiteljski sustav s jasno odvojenim odgovornostima vezanim uz prijave. Time se smanjuje rad na postavljanju, uz prihvaćanje da kvar tog sustava može istodobno utjecati na rad s prijavama. |
-| Status | Prihvaćeno. |
-
-**Analiza primjera:** Strategija rješenja navodi trenutačni pristup; ADR-01 čuva alternative i kriterije koji su do njega doveli. Dijagrami komponenata i razmještaja trebaju odražavati odabrani pristup kako se sustav razvija. Zaseban ADR koristan je za važnu odluku, a ne za svaki odabir alata.
-
-</details>
 
 ## 4.6 Koncepti koji prožimaju sustav
 
-**Cilj:** Prepoznati važan mehanizam ili pravilo oblikovanja koje se primjenjuje u više dijelova aplikacije, opisati gdje se planira primijeniti i ažurirati objašnjenje kako implementacija poprima konačan oblik. Uključite samo koncepte koji su važni za ovaj projekt.
+U ovome dijelu prikazani su važni mehanizmi koji se primjenjuju u različitim cijelinama naše aplikacije, uz objašnjenje kako se koriste i gdje se mogu pronaći.
 
-| Aspekt | Mehanizam i mjesto primjene | Dokaz u završnoj implementaciji |
-| --- | --- | --- |
-|  |  |  |
 
-<details>
-<summary><strong>Opis zajedničkog pravila kroz njegovu implementaciju</strong></summary>
-
-**Primjer — CrisisMap:**
 
 | Aspekt | Mehanizam i mjesto primjene | Referenca na kod ili konfiguraciju |
 | --- | --- | --- |
-| Pravilo sustava: autorizacija moderiranja prijava | Poslužiteljski sustav provjerava ovlasti moderatora prije odobravanja ili odbijanja prijave; gumb za prijavu u klijentu nije dovoljna zaštita. | Pri završnom pregledu pokažite provjeru ovlasti u poslužiteljskom sustavu i ispitivanje neovlaštenog pristupa. |
-| Zajedničko implementacijsko pravilo: provjera lokacije | Granica podnošenja prijave odbija nedostajuće ili nevaljane koordinate prije pohrane prijave. | Pri završnom pregledu pokažite pravilo provjere i ispitivanje s nevaljanim koordinatama. |
+|Jedinstven pristup bazi podataka|Svi backend moduli pristupaju bazi isključivo preko zajedničkog Prisma Clienta bez ručnog pisanja SQL koda. Modeli i veze definirani su centralno u schema.prisma, a TypeScript tipovi generiraju se automatski nakon svake izmjene sheme.|Link na [Prisma shemu](../backend/prisma/schema.prisma).|
+| Autorizacija po ulogama i odobrenje eko-udruga | Prijava u sustav vrši se putem Googleovog OAuth 2.0 servisa u ../backend/auth modulu, autorizaciju uloga provodi se višerazinski prilikom prijave, pokušaja otvaranja prijava, organiziranja radnih akcija i pregleda prijava. Prilikom otvaranja prijave potrbno je biti prijavljen u sustav s minimalnom razinom ovlasti, odnosno kao građanin. Organizirati radnu akciju može samo potvrđena eko-udruga, čija se valjanost dodatno provjerava u ../backend/auth/association.middleware.ts. Pregledavati, odobravati i odbijati pojedinu prijavu ili radnu akciju može samo korisnik s najvišim ovlastima koji je ovdje slučaju komunalni redar (u daljnjem tekstu redar). | Autentifikacija se vrši [ovdje](../backend/src/auth). Provjera ovlasti za prijavu [ovdje](../backend/src/reports/reports.service.ts). Za organizaciju akcija [ovdje](../backend/src/actions/actions.service.ts) i potvrdu eko-udruge [ovdje](../backend/src/associations/associations.service.ts). |
+|Validacija prijava i poslovnih ograničenja|Valjanost podataka iz prijave provjerava se u reports modulu u ../backend/reports/reports.controller.ts Provjeru akcija, njihove popunjenosti vrši se u actions modulu, a kako bi se osigurala svaka prijava volontera i onemogućila interferencija korisnika koriste se transakcije za upravljanje bazom. Istim mehanizmom osigurava se i da se isti korisnik ne može prijaviti na akciju na koju je već prijavljen|Validacija podataka o prijavi vrši se [ovdje](../backend/src/reports/reports.controller.ts). Provjera kapaciteta akcije [ovdje](../backend/src/actions/actions.service.ts), a prijava na akciju [ovdje](../backend/src/volunteers/volunteers.service.ts).|
+|Upravljanje stanjima prijave|Svakom prijavom može upravljati sustav i administrator. Prilikom stvaranja prijave dodjeljuje joj se status "Prijavljeno", redar joj nakon pregleda može dati status "Odbačeno", "Službena sanacija" ukoliko čišćenje dodjeljuje nekoj tvrtci koja nije aktor ili ostaviti status prijavljeno koji čeka eko-udrugu da se preuzme i tada dobije status "Akcija u tijeku". Nakon što se izvrši akcija i prilože fotografije o završetku sanacije i iste odobri redar status se postavlja na "Očišćeno".|Otvaranje i odbijanje prijava vrši se u [ovom modulu](../backend/src/reports/reports.service.ts), a prilaganje i provjera fotografija [ovdje](../backend/src/after-photos/after-photos.service.ts). Zatvaranje akcije i potvrda fotografija vrši se u [closure-requrst modulu](../backend/src/closure-requests).|
+|Vanjski API-ji|Kako bi aplikacija funkcionirala u potpunosti potrebna je integracija vanjskih servisa. Koristi se Google Maps API za prikaz lokacija i karte, Google Calendar API za siinkronizaciju s kalendarom i OpenWeatherMap API za vremensku prognozu, a dodatno za funkcioniranje servera vanjski servisi Cloudinary za pohranu fotografija i NeonDB za pohranu podataka udaljenu bazu podataka.|[OpenWeatherMap](../backend/src/weather) [Google Calendar](../backend/src/calendar) [Google Maps](../frontend/src/pages/CitizenMapPage/CitizenMapPage.tsx)
 
-**Analiza primjera:** Prvi redak opisuje zaštitu preko granice sustava; drugi pravilo zajedničko različitim putovima podnošenja prijave. Odaberite aspekte koji stvarno utječu na vaš projekt.
-
-Obrasci poput Dependency Injection ili Repository pripadaju ovdje samo kada ih kod stvarno koristi i kada objašnjavaju zajedničko pravilo oblikovanja. Tvrdnja „sustav koristi autentikaciju” sama po sebi ne govori čitatelju gdje se provjera provodi niti što štiti. Sigurnost, bilježenje događaja i obrada pogrešaka ne trebaju svaki zaseban pododjeljak po zadanom pravilu.
-
-</details>
 
 ## 4.7 Arhitekturni rizici i tehnički dug
 
-**Cilj:** Navesti stvarne tehničke ili domenske rizike i svjesno prihvaćene kompromise oblikovanja, njihove posljedice i način na koji ih tim obrađuje.
+U tablici ispod prikazani su glavni tehnički i domenski rizici sustava EcoSentry. Prikazane su moguće posljedice te objašnjen način kako ih mi planiramo sprječiti ili smanjiti njihov utjecaj.
 
-**Tehnički rizici i dug**
 
-| Rizik ili kompromis | Posljedica | Trenutačni pristup |
-| --- | --- | --- |
-|  |  |  |
 
-**Poslovni ili domenski rizici, ako su značajni**
-
-| Rizik | Posljedica | Trenutačni pristup |
-| --- | --- | --- |
-|  |  |  |
-
-<details>
-<summary><strong>Prepoznavanje ograničenja bez izmišljanja produkcijske infrastrukture</strong></summary>
-
-**Primjer — CrisisMap, tehnički rizici:**
+**Primjer — EcoSentry, tehnički rizici:**
 
 | Rizik ili kompromis | Posljedica | Trenutačni pristup |
 | --- | --- | --- |
-| Jedna instanca aplikacije obrađuje podnošenje prijava. | Kvar smještaja aplikacije privremeno onemogućuje nove prijave. | Prihvaćeno u okviru projekta kolegija; tim ne tvrdi da postoji automatsko prebacivanje na pričuvni sustav. |
-| Vanjske kartografske pločice nisu dostupne. | Prikaz karte može prestati raditi iako su pohranjene prijave i dalje dostupne. | Objasnite korisniku vidljivu pogrešku ili alternativu koju implementirana aplikacija stvarno pruža. |
+|Ovisnost o vanjskim servisima(Google Maps API, Google Calendar API i OpenWeatherMap API)|Nedostupnost vanjskih servisa može onemogućiti prikaz karte, sinkronizaciju događaja ili dohvaćanje vremenske prognoze|Korisniku se prikazuje poruka o pogrešci te se sustav pri tome ne reši ako jedan ili više servisa ne rade|
+|Generiranje prisma koda nakon promjena|Ako se nakon promjena ne generira ponovo Prisma Client, dolazi do neusklađenosti typeScript koda i sheme baze|Timski dogovor da se nakon svake izmjene ponovo generira Prisma Client|
+|Upravljanje korisničkim računima i inicijalnim lozinkama|Pogreška pri kreiranju računa od strane administratora, nepravilna promjena inicijalne lozinke ili pogrešno dodijeljena prava mogu blokirati pristup korisnicima ili omogućiti neovlašten pristup tuđim funkcionalnostima|Sva logika prijave, promjene lozinke obrađena je u modulu ../backend/src/auth|
+|Istovremena prijava više volontera na zadnje slobodno mjesto akcije|Ako se dvoje građana u istom trenu prijavljuje na istu akciju, oba zahtjeva mogu proći te se maksimalni broj prekoračiti|Provjera popunjenosti vrši se u ../backend/src/volunteers gdje se popunjenost provjerava u bazi podataka kako nebi došlo do prekoračenja maksimalnog broja prijavljenih|
 
-**Primjer — CrisisMap, domenski rizik:** Čitatelji mogu neprovjerenu prijavu građanina zamijeniti za službeno upozorenje. Tim može u sučelju jasno razlikovati status provjere prijave i uputiti korisnike na službene izvore.
 
-**Analiza primjera:** Prvi tehnički rizik prihvaća realistično ograničenje projekta kolegija; domenski se rizik odnosi na način na koji čitatelj tumači prijavu. Zabilježite ograničenje i realan odgovor koji pripadaju vašem projektu. Neostvarena obavezna funkcionalnost nije tehnički dug nego nedovršen opseg.
+**Primjer — EcoSentry, domenski rizik:** 
 
-</details>
+| Rizik ili kompromis | Posljedica | Trenutačni pristup |
+| --- | --- | --- |
+|Nedovoljan odaziv volontera na akcije čišćenja|Akcija čišćenja neće imati dovoljan broj volontera za uspješnu sanaciju odlagališta|Sustav prikazuje broj prijavljenih volontera što omogućuje da se u akciju kreće kada je skupljen dovoljan broj volontera za nju|
+|Nepovoljni vremenski uvjeti tijekom akcije čišćenja|Loši vremenski uvjeti mogu onemogućiti provedbu akcije|Sustav dohvaća vremensku prognozu putem OpenWeatherMap API-ja, što pomaže u biranju datuma akcija čišćenja na dane kada je vrijeme prihvatljivo|
+|Građani mogu slati netočne ili lažne prijave|Neke prijave s krivim ili lažnim podacima mogu rezultirati nepotrebnim angažiranjem komunalnih službi ili volontera na mjestima gdje čišćenje nije potrebno|Svaka prijava prolazi provjeru komunalnog redara, koji može odbaciti prijavu ako određeni sadržaj prijave nije valjan|
+|Lažno predstavljanje eko-udruga|Neovlaštena osoba bi se mogla predstavljati kao organizacija i prikupljati podatke volontera ili se prijavljivati za akcije čišćenja koje neće odraditi|Komunalni redar (admin) ručno provjerava i odobrava profile eko-udruga te nakon što je siguran, daje im pravo pistupa i organiziranja akcija|
 
-**Završna provjera:** Usporedite dijagrame komponenata, podataka, razreda, sekvencijski dijagram i dijagram stanja s implementiranim kodom, ponašanjem aplikacije i stvarnim razmještajem. Ažurirajte zastarjele opise oblikovanja i objasnite svaku važnu razliku koja ostaje; poveznice na odgovarajući kod ili ispitivanja korisne su kada odgovaraju na konkretno pitanje.
+
+
+
+
+
