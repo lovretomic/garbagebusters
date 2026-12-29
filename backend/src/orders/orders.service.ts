@@ -28,16 +28,10 @@ export async function createOrder(wardenId: number, reportId: number, companyNam
       },
     });
 
-
-
-
-
     if (!report) {
       throw new AppError("Report not found.", 404);
     }
 
-    
-    
     const duplicate = await tx.orders.findFirst({
       where: {
         ID_Report: reportId,
