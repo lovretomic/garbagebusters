@@ -4,6 +4,8 @@
 
 U nastavku su opisane ključne arhitekturne odluke koje su najviše utjecale na naše rješenje, uz obrazloženje zašto su baš one odabrane u sklopu ovog projekta.
 
+
+
 | Odluka | Razmatrana alternativa | Projektno specifično obrazloženje i kompromis |
 | --- | --- | --- |
 | Pristup bazi podataka preko Prisme | Ručno pisani SQL upiti  | Prisma omogućuje povezivanje backend dijela aplikacije s bazom preko definiranih modela. TypeScript tipovi automatski se generiraju te se time smanjuje mogućnost pogreške. Uz to Prisma olakšava ažuriranje baze podataka bez potrebe za ručnim mijenjanjem SQL koda. Loša strana: nakon svake promjene sheme članovi tima moraju ponovo generirati Prisma kod |
@@ -16,6 +18,8 @@ U nastavku su opisane ključne arhitekturne odluke koje su najviše utjecale na 
 ## 4.2 Gradivni blokovi i UML dijagram komponenata
 
 U ovom dijelu je prikazano kako je sustav podijeljen na komponente, što je odgovornost svake od njih i zašto su granice među njima postavljene baš ovako. 
+
+
 
 | Dio | Odgovornost | Razlog za ovu granicu |
 | --- | --- | --- |
@@ -51,8 +55,6 @@ U dijagramu ispod su prikazani glavni razredi sustava, njihovi atributi i veze m
 
 ## 4.4 Ponašanje tijekom izvođenja
 
-**Cilj:** Objasniti jednu važnu interakciju među dijelovima koji se izvode i životni ciklus jednog smislenog objekta. Odaberite primjere koji otkrivaju odluke ili neuspješne putove umjesto izrade dijagrama za svaku CRUD radnju.
-
 ### 4.4.1 Reprezentativni UML sekvencijski dijagram
 
 U dijagramu ispod prikazan je život prijave. Sve kreće prijavom lokacije korisnika,a nakon toga redar pregledava prijavu te odlučuje tko će obraditi zadanu prijavu. Građanin se može prijaviti na akcije čišćenja koje nisu popunjene. Nakon što je lokacija očišćena, ažuriraju se fotografije, pribadače i status prijave te građanin koji je prijavio dobiva potvrdu da je lokacija očišćena.
@@ -81,6 +83,8 @@ U sljedećem dijagramu prikazan je životni ciklus (stanja) prijave divljeg odla
 
 U tablici ispod prikazane su ključne arhitekturne odluke donesene tijekom razvoja sustava EcoSentry. Iz tablice vidljive su razmatrane alternative, obrazloženja te statusi svake od tih odluka.
 
+
+
 |**ID**|**Datum**|**Odluka**|**Razmatrana alternativa**|**Obrazloženje i kompromis**|**Status**|
 |---|---|---|---|---|---|
 |ADR-01|14.10.2026.|Korištenje jedinstvenog backend API-ja temeljenog na Node.js i Expressu|Razdvajanje backend funkcionalnosti u zasebne mikroservise|Jednostavnije održavanje, razvoj i integracija svih modula unutar jednog sustava. Nedostatak je što kvar backend poslužitelja može utjecati na sve funkcionalnosti.|Prihvaćeno|
@@ -102,6 +106,7 @@ U tablici ispod prikazane su ključne arhitekturne odluke donesene tijekom razvo
 U ovome dijelu prikazani su važni mehanizmi koji se primjenjuju u različitim cijelinama naše aplikacije, uz objašnjenje kako se koriste i gdje se mogu pronaći.
 
 
+
 | Aspekt | Mehanizam i mjesto primjene | Referenca na kod ili konfiguraciju |
 | --- | --- | --- |
 |Jedinstven pristup bazi podataka|Svi backend moduli pristupaju bazi isključivo preko zajedničkog Prisma Clienta bez ručnog pisanja SQL koda. Modeli i veze definirani su centralno u schema.prisma, a TypeScript tipovi generiraju se automatski nakon svake izmjene sheme.|Link na [Prisma shemu](../backend/prisma/schema.prisma).|
@@ -113,7 +118,7 @@ U ovome dijelu prikazani su važni mehanizmi koji se primjenjuju u različitim c
 
 ## 4.7 Arhitekturni rizici i tehnički dug
 
-
+U tablici ispod prikazani su glavni tehnički i domenski rizici sustava EcoSentry. Prikazane su moguće posljedice te objašnjen način kako ih mi planiramo sprječiti ili smanjiti njihov utjecaj.
 
 
 
