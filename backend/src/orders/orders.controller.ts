@@ -8,6 +8,15 @@ function isValidPrismaInt(value: unknown): value is number {
   );
 }
 
+export function parseOrderId(value: unknown): number | null {
+  if (typeof value !== "string" || !/^[0-9]+$/.test(value)) {
+    return null;
+  }
+
+  const id = Number(value);
+  return id > 0 && id <= 2147483647 ? id : null;
+}
+
 export async function createOrderController(req: Request, res: Response): Promise<void> {
   const wardenId = req.session.user?.id;
 
@@ -28,6 +37,16 @@ export async function createOrderController(req: Request, res: Response): Promis
   }
 
   const input = body as Record<string, unknown>;
+  const fields = Object.keys(input);
+  const allowedFields = ["ID_Report", "company_name"];
+
+  if (fields.length !== 2 || fields.some((field) => !allowedFields.includes(field))) {
+    res.status(400).json({
+      message: "Invalid or unsupported fields.",
+    });
+    return;
+  }
+
   const reportId = input.ID_Report;
   const companyName = typeof input.company_name === "string" ? input.company_name.trim() : "";
 
@@ -76,9 +95,9 @@ export async function getOrdersController(_req: Request, res: Response): Promise
 }
 
 export async function getOrderByIdController(req: Request, res: Response): Promise<void> {
-  const orderId = Number(req.params.id);
+  const orderId = parseOrderId(req.params.id);
 
-  if (!Number.isSafeInteger(orderId) || orderId <= 0 || orderId > 2147483647) {
+  if (orderId === null) {
     res.status(400).json({
       message: "Invalid order ID.",
     });

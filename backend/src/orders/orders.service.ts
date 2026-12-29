@@ -1,10 +1,11 @@
 import { prisma } from "../lib/prisma";
 import { AppError } from "../error-handling/app.error";
+import { resolveAddressFromCoordinates } from "../lib/google-maps-geocoding";
 
 const INITIAL_ORDER_STATUS = "Izdan";
 
 export async function createOrder(wardenId: number, reportId: number, companyName: string) {
-  return prisma.$transaction(async (tx) => {
+  const order = await prisma.$transaction(async (tx) => {
     const warden = await tx.warden.findUnique({
       where: {
         ID_User: wardenId,
@@ -80,6 +81,15 @@ export async function createOrder(wardenId: number, reportId: number, companyNam
       },
     });
   });
+
+  const addressResolution = await resolveAddressFromCoordinates(order.report.GPS_coordinates);
+
+  return {
+    ...order,
+    id: order.ID_Order,
+    address: addressResolution.address,
+    address_available: addressResolution.address_available,
+  };
 }
 
 export async function getOrders() {
@@ -93,6 +103,8 @@ export async function getOrders() {
   return orders.map((order) => ({
     ...order,
     id: order.ID_Order,
+    address: null,
+    address_available: false,
   }));
 }
 
@@ -119,6 +131,8 @@ export async function getOrderById(orderId: number) {
     throw new AppError("Order not found.", 404);
   }
 
+  const addressResolution = await resolveAddressFromCoordinates(order.report.GPS_coordinates);
+
   return {
     ID_Order: order.ID_Order,
     id: order.ID_Order,
@@ -132,5 +146,7 @@ export async function getOrderById(orderId: number) {
     waste_volume: order.report.waste_volume,
     photos_before: order.report.photos_before,
     report_status: order.report.report_status,
+    address: addressResolution.address,
+    address_available: addressResolution.address_available,
   };
 }
