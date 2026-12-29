@@ -14,6 +14,7 @@ import adminCategoryRoutes from "./src/reports/admin-category.routes";
 import statisticsRoutes from "./src/statistics/statistics.routes";
 import afterPhotosRoutes from "./src/after-photos/after-photos.routes";
 import closureRequestsRoutes from "./src/closure-requests/closure-requests.routes";
+import ordersRoutes from "./src/orders/orders.routes";
 
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
@@ -83,6 +84,7 @@ app.use("/users", usersRoutes);
 app.use("/statistics", statisticsRoutes);
 app.use("/after-photos", afterPhotosRoutes);
 app.use("/closure-requests", closureRequestsRoutes);
+app.use("/orders", ordersRoutes);
 
 const PORT = Number(process.env.PORT || 3001);
 
@@ -93,7 +95,7 @@ if (process.env.NODE_ENV === "production") {
 
   app.use((req, res, next) => {
     const isApiRoute =
-      /^\/(auth|actions|volunteers|reports|associations|users|statistics|after-photos|closure-requests)(\/|$)/.test(
+      /^\/(auth|actions|volunteers|reports|associations|users|statistics|after-photos|closure-requests|orders)(\/|$)/.test(
         req.path,
       );
 
