@@ -107,7 +107,7 @@ function isGoogleGeocodingResponse(value: unknown): value is GoogleGeocodingResp
   ].includes(response.status);
 }
 
-function validateCoordinate(lat: number, lng: number): void {
+function validateUserCoordinate(lat: number, lng: number): void {
   if (
     typeof lat !== "number" ||
     typeof lng !== "number" ||
@@ -120,6 +120,28 @@ function validateCoordinate(lat: number, lng: number): void {
   ) {
     throw new AppError("Invalid geographic coordinates.", 400);
   }
+}
+
+function validateProviderCoordinate(lat: number, lng: number): void {
+  if (
+    typeof lat !== "number" ||
+    typeof lng !== "number" ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+    throw new AppError("Geocoding service returned invalid coordinates.", 502);
+  }
+}
+
+function isTimeoutAbort(error: unknown, abortController: AbortController): boolean {
+  return (
+    abortController.signal.aborted ||
+    (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError"))
+  );
 }
 
 export function parseCoordinates(
@@ -199,7 +221,7 @@ async function requestGoogleGeocoding(params: URLSearchParams): Promise<GoogleGe
     try {
       response = await fetch(url, { signal: abortController.signal });
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
+      if (isTimeoutAbort(error, abortController)) {
         throw new AppError("Geocoding request timed out.", 504);
       }
 
@@ -213,8 +235,32 @@ async function requestGoogleGeocoding(params: URLSearchParams): Promise<GoogleGe
     let data: unknown;
 
     try {
-      data = await response.json();
-    } catch {
+      const jsonPromise = response.json() as Promise<unknown>;
+      const abortPromise = new Promise<never>((_resolve, reject) => {
+        if (abortController.signal.aborted) {
+          const error = new Error("Aborted");
+          error.name = "AbortError";
+          reject(error);
+          return;
+        }
+
+        abortController.signal.addEventListener(
+          "abort",
+          () => {
+            const error = new Error("Aborted");
+            error.name = "AbortError";
+            reject(error);
+          },
+          { once: true },
+        );
+      });
+
+      data = await Promise.race([jsonPromise, abortPromise]);
+    } catch (error) {
+      if (isTimeoutAbort(error, abortController)) {
+        throw new AppError("Geocoding request timed out.", 504);
+      }
+
       throw new AppError("Geocoding service returned an invalid response.", 502);
     }
 
@@ -226,7 +272,7 @@ async function requestGoogleGeocoding(params: URLSearchParams): Promise<GoogleGe
       case "ZERO_RESULTS":
         throw new AppError("No geocoding result found.", 404);
       case "INVALID_REQUEST":
-        throw new AppError("Invalid geocoding request.", 400);
+        throw new AppError("Geocoding service returned an invalid response.", 502);
       case "OVER_QUERY_LIMIT":
       case "OVER_DAILY_LIMIT":
       case "REQUEST_DENIED":
@@ -244,10 +290,13 @@ async function requestGoogleGeocoding(params: URLSearchParams): Promise<GoogleGe
   }
 }
 
-function normalizeGoogleResult(result: GoogleGeocodingResult): NormalizedGeocodingResult {
+function normalizeGoogleResult(
+  result: GoogleGeocodingResult,
+  originalCoordinates?: GeographicCoordinates,
+): NormalizedGeocodingResult {
   const lat = result.geometry.location.lat;
   const lng = result.geometry.location.lng;
-  validateCoordinate(lat, lng);
+  validateProviderCoordinate(lat, lng);
 
   const address = result.formatted_address.trim();
   if (!address) {
@@ -260,8 +309,8 @@ function normalizeGoogleResult(result: GoogleGeocodingResult): NormalizedGeocodi
     result.geometry.location_type === "GEOMETRIC_CENTER";
 
   return {
-    lat,
-    lng,
+    lat: originalCoordinates?.lat ?? lat,
+    lng: originalCoordinates?.lng ?? lng,
     address,
     region,
     countryCode,
@@ -287,14 +336,44 @@ export async function forwardGeocode(address: string): Promise<NormalizedGeocodi
   });
 
   const response = await requestGoogleGeocoding(params);
-  const normalized = normalizeGoogleResult(response.results[0]);
+  const candidates = response.results.map((result) => normalizeGoogleResult(result));
 
-  if (normalized.partialMatch) {
-    throw new AppError("The address could not be confirmed.", 400);
+  for (const candidate of candidates) {
+    if (candidate.countryCode === null) {
+      throw new AppError("The address country could not be confirmed.", 400);
+    }
+
+    if (candidate.countryCode !== "HR") {
+      throw new AppError("The address could not be confirmed as a Croatian location.", 400);
+    }
+
+    if (candidate.partialMatch) {
+      throw new AppError(
+        "The address could not be confirmed. Please provide a more specific address.",
+        400,
+      );
+    }
   }
 
-  if (normalized.countryCode && normalized.countryCode !== "HR") {
-    throw new AppError("The address could not be confirmed as a Croatian location.", 400);
+  const distinctCandidates = new Map<string, NormalizedGeocodingResult>();
+
+  for (const candidate of candidates) {
+    const locationKey = `${candidate.lat.toFixed(6)},${candidate.lng.toFixed(6)}`;
+    if (!distinctCandidates.has(locationKey)) {
+      distinctCandidates.set(locationKey, candidate);
+    }
+  }
+
+  if (distinctCandidates.size > 1) {
+    throw new AppError(
+      "Multiple locations match this address. Please provide a more specific address.",
+      400,
+    );
+  }
+
+  const normalized = distinctCandidates.values().next().value;
+  if (!normalized) {
+    throw new AppError("Geocoding service returned an invalid response.", 502);
   }
 
   return normalized;
@@ -304,14 +383,14 @@ export async function reverseGeocode(
   latitude: number,
   longitude: number,
 ): Promise<NormalizedGeocodingResult> {
-  validateCoordinate(latitude, longitude);
+  validateUserCoordinate(latitude, longitude);
   const params = new URLSearchParams({
     latlng: `${latitude},${longitude}`,
     language: "hr",
   });
 
   const response = await requestGoogleGeocoding(params);
-  return normalizeGoogleResult(response.results[0]);
+  return normalizeGoogleResult(response.results[0], { lat: latitude, lng: longitude });
 }
 
 export async function resolveAddressFromCoordinates(
