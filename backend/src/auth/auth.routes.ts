@@ -16,11 +16,11 @@ router.get("/health", (_req, res) => {
   });
 });
 
-router.get("/google/calendar", requireAuth, async(req, res) => {
-  try{
+router.get("/google/calendar", requireAuth, async (req, res) => {
+  try {
     const callbackUrl = process.env.GOOGLE_CALENDAR_CALLBACK_URL;
 
-    if(!callbackUrl) {
+    if (!callbackUrl) {
       throw new Error("Missing Google Calendar callback URL");
     }
 
@@ -45,34 +45,34 @@ router.get("/google/calendar", requireAuth, async(req, res) => {
       prompt: "consent",
     });
     req.session.save((error) => {
-      if(error) {
+      if (error) {
         console.error("Failed to save Calendar OAuth session:", error);
 
         return res.status(500).json({
           error: "Failed to initialize Google Calendar authorization",
-        })
+        });
       }
 
       return res.redirect(authorizationUrl);
-    })
+    });
   } catch (error) {
     console.error("Google Calendar authorization error:", error);
 
-     return res.status(500).json({
+    return res.status(500).json({
       error: "Failed to initialize Google Calendar authorization",
     });
   }
 });
 
-router.get("/google/calendar/callback", requireAuth, async(req, res)=>{
+router.get("/google/calendar/callback", requireAuth, async (req, res) => {
   try {
     const oauth = req.session.calendarOAuth;
     const callbackUrl = process.env.GOOGLE_CALENDAR_CALLBACK_URL;
 
-    if(!oauth||!callbackUrl) {
+    if (!oauth || !callbackUrl) {
       return res.status(400).json({
         error: "Calendar OAuth session not found",
-      })
+      });
     }
 
     const client = await createGoogleClient(callbackUrl);
@@ -83,21 +83,21 @@ router.get("/google/calendar/callback", requireAuth, async(req, res)=>{
       code_verifier: oauth.codeVerifier,
     });
 
-     if (!tokenSet.refresh_token && !req.session.googleCalendarRefreshToken) {
+    if (!tokenSet.refresh_token && !req.session.googleCalendarRefreshToken) {
       return res.status(400).json({
         error: "Google did not provide a refresh token. Please authorize again.",
       });
     }
 
-     if (tokenSet.refresh_token) {
+    if (tokenSet.refresh_token) {
       req.session.googleCalendarRefreshToken = tokenSet.refresh_token;
     }
 
     delete req.session.calendarOAuth;
 
     req.session.save((error) => {
-      if(error) {
-         console.error("Failed to save Google Calendar token:", error);
+      if (error) {
+        console.error("Failed to save Google Calendar token:", error);
 
         return res.status(500).json({
           error: "Failed to save Google Calendar authorization",
@@ -106,7 +106,7 @@ router.get("/google/calendar/callback", requireAuth, async(req, res)=>{
 
       return res.redirect("/home");
     });
-  } catch(error) {
+  } catch (error) {
     console.error("Google Calendar callback error:", error);
 
     delete req.session.calendarOAuth;
@@ -116,7 +116,6 @@ router.get("/google/calendar/callback", requireAuth, async(req, res)=>{
     });
   }
 });
-
 
 router.get("/google", async (req, res) => {
   try {

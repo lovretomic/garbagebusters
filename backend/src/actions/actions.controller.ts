@@ -9,6 +9,7 @@ import {
   getActionCapacity as getActionCapacityService,
   getAllActionsCapacity as getAllActionsCapacityService,
 } from "./actions.service";
+import { createGoogleCalendarEvent } from "../calendar/calendar.service";
 import { AppError } from "../error-handling/app.error";
 
 export async function getActions(_req: Request, res: Response) {
@@ -111,8 +112,32 @@ export async function createAction(req: Request, res: Response) {
     }
 
     const action = await createActionService(data, reportId, organizer);
+
+    const refreshToken = req.session.googleCalendarRefreshToken;
+
+    if (refreshToken) {
+      try {
+        await createGoogleCalendarEvent(refreshToken, {
+          title: action.name,
+          description: action.action_location,
+          location: action.action_location,
+          actionDate: action.action_date,
+          actionTime: action.action_time,
+        });
+      } catch (error) {
+        console.error("Failed to add action to organizer's Google Calendar:", error);
+      }
+    }
     res.status(201).json(action);
-  } catch {
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        message: error.message,
+      });
+      return;
+    }
+
+    console.error("Failed to create action:", error);
     res.status(500).json({
       message: "Can't create action.",
     });
