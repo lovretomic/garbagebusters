@@ -8,6 +8,13 @@ declare module "express-session" {
       codeVerifier: string;
     };
 
+    calendarOAuth?: {
+      state: string;
+      codeVerifier: string;
+    };
+
+    googleCalendarRefreshToken?: string;
+
     user?: {
       id: number;
       email: string;

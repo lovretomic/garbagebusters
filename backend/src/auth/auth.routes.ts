@@ -5,6 +5,7 @@ import { createGoogleClient } from "./auth.config";
 import { prisma } from "../lib/prisma";
 import { hashPassword, verifyPassword } from "./password";
 import { requireAdmin } from "./admin.middleware";
+import { requireAuth } from "./auth.middleware";
 
 const router = Router();
 
@@ -14,6 +15,108 @@ router.get("/health", (_req, res) => {
     message: "Authentication module is running",
   });
 });
+
+router.get("/google/calendar", requireAuth, async(req, res) => {
+  try{
+    const callbackUrl = process.env.GOOGLE_CALENDAR_CALLBACK_URL;
+
+    if(!callbackUrl) {
+      throw new Error("Missing Google Calendar callback URL");
+    }
+
+    const client = await createGoogleClient(callbackUrl);
+
+    const state = generators.state();
+    const codeVerifier = generators.codeVerifier();
+    const codeChallenge = generators.codeChallenge(codeVerifier);
+
+    req.session.calendarOAuth = {
+      state,
+      codeVerifier,
+    };
+
+    const authorizationUrl = client.authorizationUrl({
+      scope: "https://www.googleapis.com/auth/calendar.events",
+      response_type: "code",
+      state,
+      code_challenge: codeChallenge,
+      code_challenge_method: "S256",
+      access_type: "offline",
+      prompt: "consent",
+    });
+    req.session.save((error) => {
+      if(error) {
+        console.error("Failed to save Calendar OAuth session:", error);
+
+        return res.status(500).json({
+          error: "Failed to initialize Google Calendar authorization",
+        })
+      }
+
+      return res.redirect(authorizationUrl);
+    })
+  } catch (error) {
+    console.error("Google Calendar authorization error:", error);
+
+     return res.status(500).json({
+      error: "Failed to initialize Google Calendar authorization",
+    });
+  }
+});
+
+router.get("/google/calendar/callback", requireAuth, async(req, res)=>{
+  try {
+    const oauth = req.session.calendarOAuth;
+    const callbackUrl = process.env.GOOGLE_CALENDAR_CALLBACK_URL;
+
+    if(!oauth||!callbackUrl) {
+      return res.status(400).json({
+        error: "Calendar OAuth session not found",
+      })
+    }
+
+    const client = await createGoogleClient(callbackUrl);
+    const params = client.callbackParams(req);
+
+    const tokenSet = await client.callback(callbackUrl, params, {
+      state: oauth.state,
+      code_verifier: oauth.codeVerifier,
+    });
+
+     if (!tokenSet.refresh_token && !req.session.googleCalendarRefreshToken) {
+      return res.status(400).json({
+        error: "Google did not provide a refresh token. Please authorize again.",
+      });
+    }
+
+     if (tokenSet.refresh_token) {
+      req.session.googleCalendarRefreshToken = tokenSet.refresh_token;
+    }
+
+    delete req.session.calendarOAuth;
+
+    req.session.save((error) => {
+      if(error) {
+         console.error("Failed to save Google Calendar token:", error);
+
+        return res.status(500).json({
+          error: "Failed to save Google Calendar authorization",
+        });
+      }
+
+      return res.redirect("/home");
+    });
+  } catch(error) {
+    console.error("Google Calendar callback error:", error);
+
+    delete req.session.calendarOAuth;
+
+    return res.status(500).json({
+      error: "Google Calendar autorisation failed",
+    });
+  }
+});
+
 
 router.get("/google", async (req, res) => {
   try {

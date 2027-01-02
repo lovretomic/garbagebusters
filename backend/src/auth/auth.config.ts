@@ -1,10 +1,9 @@
 import "dotenv/config";
 import { Issuer } from "openid-client";
 
-export async function createGoogleClient() {
+export async function createGoogleClient(callbackUrl = process.env.GOOGLE_CALLBACK_URL) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const callbackUrl = process.env.GOOGLE_CALLBACK_URL;
 
   if (!clientId || !clientSecret || !callbackUrl) {
     throw new Error("Missing Google OAuth configuration");
