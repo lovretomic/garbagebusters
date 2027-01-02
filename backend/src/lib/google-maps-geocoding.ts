@@ -107,32 +107,27 @@ function isGoogleGeocodingResponse(value: unknown): value is GoogleGeocodingResp
   ].includes(response.status);
 }
 
+function hasValidCoordinateRange(lat: number, lng: number): boolean {
+  return (
+    typeof lat === "number" &&
+    typeof lng === "number" &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180
+  );
+}
+
 function validateUserCoordinate(lat: number, lng: number): void {
-  if (
-    typeof lat !== "number" ||
-    typeof lng !== "number" ||
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lng) ||
-    lat < -90 ||
-    lat > 90 ||
-    lng < -180 ||
-    lng > 180
-  ) {
+  if (!hasValidCoordinateRange(lat, lng)) {
     throw new AppError("Invalid geographic coordinates.", 400);
   }
 }
 
 function validateProviderCoordinate(lat: number, lng: number): void {
-  if (
-    typeof lat !== "number" ||
-    typeof lng !== "number" ||
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lng) ||
-    lat < -90 ||
-    lat > 90 ||
-    lng < -180 ||
-    lng > 180
-  ) {
+  if (!hasValidCoordinateRange(lat, lng)) {
     throw new AppError("Geocoding service returned invalid coordinates.", 502);
   }
 }
@@ -167,14 +162,7 @@ export function parseCoordinates(
   const latitude = Number(latitudeText);
   const longitude = Number(longitudeText);
 
-  if (
-    !Number.isFinite(latitude) ||
-    !Number.isFinite(longitude) ||
-    latitude < -90 ||
-    latitude > 90 ||
-    longitude < -180 ||
-    longitude > 180
-  ) {
+  if (!hasValidCoordinateRange(latitude, longitude)) {
     return null;
   }
 
@@ -261,6 +249,14 @@ async function requestGoogleGeocoding(params: URLSearchParams): Promise<GoogleGe
         throw new AppError("Geocoding request timed out.", 504);
       }
 
+      if (error instanceof SyntaxError) {
+        throw new AppError("Geocoding service returned malformed JSON.", 502);
+      }
+
+      if (error instanceof TypeError) {
+        throw new AppError("Geocoding service unavailable.", 503);
+      }
+
       throw new AppError("Geocoding service returned an invalid response.", 502);
     }
 
@@ -337,27 +333,13 @@ export async function forwardGeocode(address: string): Promise<NormalizedGeocodi
 
   const response = await requestGoogleGeocoding(params);
   const candidates = response.results.map((result) => normalizeGoogleResult(result));
-
-  for (const candidate of candidates) {
-    if (candidate.countryCode === null) {
-      throw new AppError("The address country could not be confirmed.", 400);
-    }
-
-    if (candidate.countryCode !== "HR") {
-      throw new AppError("The address could not be confirmed as a Croatian location.", 400);
-    }
-
-    if (candidate.partialMatch) {
-      throw new AppError(
-        "The address could not be confirmed. Please provide a more specific address.",
-        400,
-      );
-    }
-  }
+  const acceptableCandidates = candidates.filter(
+    (candidate) => candidate.countryCode === "HR" && candidate.partialMatch === false,
+  );
 
   const distinctCandidates = new Map<string, NormalizedGeocodingResult>();
 
-  for (const candidate of candidates) {
+  for (const candidate of acceptableCandidates) {
     const locationKey = `${candidate.lat.toFixed(6)},${candidate.lng.toFixed(6)}`;
     if (!distinctCandidates.has(locationKey)) {
       distinctCandidates.set(locationKey, candidate);
@@ -373,7 +355,10 @@ export async function forwardGeocode(address: string): Promise<NormalizedGeocodi
 
   const normalized = distinctCandidates.values().next().value;
   if (!normalized) {
-    throw new AppError("Geocoding service returned an invalid response.", 502);
+    throw new AppError(
+      "The address could not be confirmed. Please provide a more specific address.",
+      400,
+    );
   }
 
   return normalized;
